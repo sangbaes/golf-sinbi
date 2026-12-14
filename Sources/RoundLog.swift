@@ -66,8 +66,14 @@ struct ShotRecord: Codable, Identifiable, Hashable {
     // 절대값보다 샷 간 고저차 용도. 구버전 기록에는 없음(nil).
     let altitudeM: Double?
     let verticalAccuracy: Double?
+    // 기본 센서(100Hz) 기록 여부: 800Hz 고속 센서가 없는 워치(Series 4–7·SE 등)나 고속 스트림 오류 시 true.
+    // 이때는 스윙 감지·위치·템포만 믿을 수 있어 임팩트 g·궤도·아크는 분석에서 뺀다. 구버전 기록은 nil(=고속).
+    var basicSensor: Bool?
 
     var ratio: Double { backswing / max(downswing, 0.01) }
+
+    /// 임팩트 g·궤도·아크를 분석에 써도 되는 기록인지(기본 센서 기록은 아님).
+    var hasSwingAnalysis: Bool { basicSensor != true }
 
     var coordinate: CLLocationCoordinate2D? {
         guard let lat, let lon else { return nil }
@@ -89,6 +95,7 @@ struct ShotRecord: Codable, Identifiable, Hashable {
          followArcM: Double? = nil,
          club: ClubType? = nil,
          holeNumber: Int? = nil,
+         basicSensor: Bool? = nil,
          location: CLLocation?) {
         self.id = UUID()
         self.date = date
@@ -104,6 +111,7 @@ struct ShotRecord: Codable, Identifiable, Hashable {
         self.shape = nil
         self.club = club
         self.holeNumber = holeNumber
+        self.basicSensor = basicSensor
         self.lat = location?.coordinate.latitude
         self.lon = location?.coordinate.longitude
         self.horizontalAccuracy = location.flatMap { $0.horizontalAccuracy >= 0 ? $0.horizontalAccuracy : nil }

@@ -19,6 +19,7 @@ struct SwingRecord: Identifiable {
     let backLiftDeg: Double?      // 백스윙 들림(후반 기울기 − 전반, °. + = 들림)
     let downArcM: Double?         // 다운스윙 아크 반경(m)
     let followArcM: Double?       // 팔로우스루 아크 반경(m) — 다운보다 줄면 팔 접힘
+    let basic: Bool               // 기본 센서(100Hz) 감지 — 임팩트 g·궤도·아크는 비움
 
     var ratio: Double { backswing / max(downswing, 0.01) }
 }
@@ -40,7 +41,9 @@ struct PlaneMetrics {
 /// - 고주파(Series 8+/워치 12): CMBatchedSensorManager — 200Hz 디바이스모션으로 상태머신을
 ///   돌리고, 800Hz·±256g 가속도 스트림으로 임팩트 피크(g)와 임팩트 시각을 정밀 측정.
 ///   일반 가속도계는 ~16g 에서 포화되므로 풀스윙 임팩트 강도는 이 경로에서만 유효하다.
-/// - 폴백(구형 기기/스트림 오류): CMMotionManager 100Hz — 기존 동작 그대로.
+/// - 폴백(800Hz 미지원 구형 워치 · 스트림 오류): CMMotionManager 100Hz 로 **스윙 감지만**.
+///   샷 위치·시각·템포는 기록하지만, 포화·저해상도로 믿기 어려운 임팩트 g·궤도·아크는 비운다
+///   (ShotRecord.basicSensor = true).
 ///
 /// 상태머신: 정지(어드레스) → 백스윙(각속도 상승·회전 누적) → 탑(각속도 급감)
 ///           → 다운스윙 → 임팩트(가속도 피크) → 쿨다운
@@ -53,6 +56,8 @@ final class SwingSessionManager: NSObject, ObservableObject, HKWorkoutSessionDel
     @Published var errorText: String?
     /// 800Hz 고주파 센서 경로가 활성인지(UI 표시용).
     @Published var highRate = false
+    /// 기본 센서(100Hz) 폴백으로 동작 중인지 — 스윙 감지·위치·템포만(UI 표시용).
+    @Published var basicMode = false
     /// 연습 모드: 스윙 직후 구질 라벨 버튼을 띄운다. 꺼져 있으면(필드) 기록만 한다.
     @Published var practiceMode: Bool = UserDefaults.standard.bool(forKey: "practiceMode") {
         didSet { UserDefaults.standard.set(practiceMode, forKey: "practiceMode") }
@@ -208,6 +213,7 @@ final class SwingSessionManager: NSObject, ObservableObject, HKWorkoutSessionDel
         motionStarted = false
         running = false
         highRate = false
+        basicMode = false
         setStatus("정지")
         // 세션 종료 = 동기화 타이밍: 기록된 라운드를 폰 전송 큐에 올린다.
         SyncManager.shared.syncAll()
@@ -283,6 +289,7 @@ final class SwingSessionManager: NSObject, ObservableObject, HKWorkoutSessionDel
             DispatchQueue.main.async { self.errorText = "모션 센서를 사용할 수 없습니다." }
             return
         }
+        DispatchQueue.main.async { self.basicMode = true }
         motion.deviceMotionUpdateInterval = 1.0 / 100.0
         legacyQueue.maxConcurrentOperationCount = 1
         motion.startDeviceMotionUpdates(to: legacyQueue) { [weak self] dm, _ in
@@ -542,17 +549,21 @@ final class SwingSessionManager: NSObject, ObservableObject, HKWorkoutSessionDel
     // MARK: - 스윙 확정/기록 (motionQueue 전용)
 
     private func publishSwing(tStart: TimeInterval, tTop: TimeInterval,
-                              impactT: TimeInterval, peakG: Double, metrics: PlaneMetrics) {
+                              impactT: TimeInterval, peakG: Double, metrics rawMetrics: PlaneMetrics) {
         let back = tTop - tStart
         let down = impactT - tTop
         guard backswingRange.contains(back), downswingRange.contains(down) else { return }
+        // 기본 센서(100Hz) 경로: 감지·템포만 남기고 임팩트 g·궤도·아크는 비운다.
+        let basic = !usingBatched
+        let metrics = basic ? PlaneMetrics() : rawMetrics
         let rec = SwingRecord(date: Date(), backswing: back, downswing: down,
                               peakAccelG: peakG, planeShiftDeg: metrics.shiftDeg,
                               backPlaneDevDeg: metrics.backDevDeg,
                               downPlaneDevDeg: metrics.downDevDeg,
                               backLiftDeg: metrics.backLiftDeg,
                               downArcM: metrics.downArcM,
-                              followArcM: metrics.followArcM)
+                              followArcM: metrics.followArcM,
+                              basic: basic)
         // 실제 임팩트 시각: 모션 타임스탬프(부팅 후 경과)를 실시각으로 역산.
         // 배치 전달 지연이 있어도 정확하다 — 스윙 캠 클립의 기준점.
         let impactDate = Date(timeIntervalSinceNow: impactT - ProcessInfo.processInfo.systemUptime)
@@ -570,6 +581,7 @@ final class SwingSessionManager: NSObject, ObservableObject, HKWorkoutSessionDel
                                   followArcM: metrics.followArcM,
                                   club: self.club,
                                   holeNumber: self.currentHoleNumber,
+                                  basicSensor: basic ? true : nil,
                                   location: self.locationProvider?())
             self.lastSwing = rec
             self.swings.insert(rec, at: 0)

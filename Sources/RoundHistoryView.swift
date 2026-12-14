@@ -121,7 +121,8 @@ struct RoundDetailView: View {
     private var avgRatio: Double { avg(shots.map(\.ratio)) }
     private var avgBack: Double { avg(shots.map(\.backswing)) }
     private var avgDown: Double { avg(shots.map(\.downswing)) }
-    private var peakGs: [Double] { shots.map(\.peakAccelG) }
+    /// 임팩트 g 는 800Hz 기록만(기본 센서 기록은 포화·저해상도라 제외).
+    private var peakGs: [Double] { shots.filter(\.hasSwingAnalysis).map(\.peakAccelG) }
     private var shifts: [Double] { shots.compactMap(\.planeShiftDeg) }
     private var lifts: [Double] { shots.compactMap(\.backLiftDeg) }
     private var backDevs: [Double] { shots.compactMap(\.backPlaneDevDeg) }
@@ -280,7 +281,11 @@ struct RoundDetailView: View {
                         }
                         HStack {
                             Text(String(format: "%.2fs / %.2fs", s.backswing, s.downswing))
-                            Text(String(format: "%.1fg", s.peakAccelG))
+                            if s.hasSwingAnalysis {
+                                Text(String(format: "%.1fg", s.peakAccelG))
+                            } else {
+                                Text("기본 센서")
+                            }
                             if let lift = s.backLiftDeg {
                                 Text(String(format: "들림%+.1f°", lift))
                                     .foregroundStyle(abs(lift) <= 8 ? Color.secondary : Color.orange)

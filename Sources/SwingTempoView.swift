@@ -18,9 +18,16 @@ struct SwingTempoView: View {
                     Text(String(format: "백스윙 %.2fs · 다운 %.2fs", s.backswing, s.downswing))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                    Text(String(format: "임팩트 %.1fg", s.peakAccelG))
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                    if s.basic {
+                        // 800Hz 미지원 워치: 감지·위치·템포만 기록
+                        Text("기본 센서 · 감지·템포만")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text(String(format: "임팩트 %.1fg", s.peakAccelG))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
                     // 백스윙 들림: 탑으로 가며 평면이 가파라진 정도(+ = 들림, 슬라이스 원인)
                     if let lift = s.backLiftDeg {
                         Text(String(format: "들림 %+.1f°", lift))
@@ -76,6 +83,13 @@ struct SwingTempoView: View {
                                 .padding(.vertical, 1)
                                 .background(Color.green.opacity(0.25), in: Capsule())
                                 .foregroundStyle(.green)
+                        } else if mgr.basicMode {
+                            Text("기본")
+                                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                .padding(.horizontal, 4)
+                                .padding(.vertical, 1)
+                                .background(Color.gray.opacity(0.3), in: Capsule())
+                                .foregroundStyle(.secondary)
                         }
                     }
                     .font(.caption2)
