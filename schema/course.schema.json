@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "course.schema.json",
+  "title": "Golf course (GolfSinbi course format v1)",
+  "description": "파일 하나 = 코스 배열. 앱은 배열 또는 단일 코스 객체를 모두 읽는다. 정의되지 않은 필드는 앱이 무시한다.",
+  "oneOf": [
+    { "type": "array", "items": { "$ref": "#/$defs/course" }, "minItems": 1 },
+    { "$ref": "#/$defs/course" }
+  ],
+  "$defs": {
+    "coordinate": {
+      "type": "object",
+      "required": ["lat", "lon"],
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90, "description": "WGS84 위도, 소수점 6자리 권장(~0.1m)" },
+        "lon": { "type": "number", "minimum": -180, "maximum": 180, "description": "WGS84 경도" }
+      },
+      "additionalProperties": false
+    },
+    "hole": {
+      "type": "object",
+      "required": ["number", "par", "green"],
+      "properties": {
+        "number": { "type": "integer", "minimum": 1, "maximum": 27, "description": "홀 번호. 9홀 코스는 1~9, 18홀은 1~18" },
+        "par": { "type": "integer", "minimum": 3, "maximum": 6 },
+        "green": {
+          "type": "object",
+          "required": ["center"],
+          "properties": {
+            "center": { "$ref": "#/$defs/coordinate" },
+            "front": { "$ref": "#/$defs/coordinate", "description": "선택. 없으면 center 로 대체" },
+            "back": { "$ref": "#/$defs/coordinate", "description": "선택. 없으면 center 로 대체" }
+          }
+        },
+        "tee": { "$ref": "#/$defs/coordinate", "description": "선택. 있으면 라운드 자동 진행(티 도착 감지)과 1번홀 GPS 점검에 쓰인다" }
+      }
+    },
+    "course": {
+      "type": "object",
+      "required": ["name", "holes"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "코스 이름. 멀티코스 골프장은 '골프장-코스' (예: 스카이밸리-레이크)" },
+        "source": {
+          "enum": ["satellite_manual", "field_gps", "ai_draft"],
+          "description": "좌표 출처. satellite_manual=위성사진 보고 직접 클릭, field_gps=현장 실측, ai_draft=AI 자동 추정(검수 필요)"
+        },
+        "verified": { "type": "boolean", "description": "현장 라운드로 거리 검증을 마쳤는지" },
+        "holes": { "type": "array", "items": { "$ref": "#/$defs/hole" }, "minItems": 1 }
+      }
+    }
+  }
+}

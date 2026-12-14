@@ -1,0 +1,99 @@
+[
+  {
+    "name": "스카이밸리-레이크",
+    "source": "satellite_manual",
+    "verified": false,
+    "holes": [
+      {
+        "number": 1,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.336888,
+            "lon": 127.731364
+          }
+        }
+      },
+      {
+        "number": 2,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.339925,
+            "lon": 127.731466
+          }
+        }
+      },
+      {
+        "number": 3,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.340364,
+            "lon": 127.729111
+          }
+        }
+      },
+      {
+        "number": 4,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.337481,
+            "lon": 127.731037
+          }
+        }
+      },
+      {
+        "number": 5,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.339054,
+            "lon": 127.727008
+          }
+        }
+      },
+      {
+        "number": 6,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.334461,
+            "lon": 127.728912
+          }
+        }
+      },
+      {
+        "number": 7,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.333719,
+            "lon": 127.730725
+          }
+        }
+      },
+      {
+        "number": 8,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.337071,
+            "lon": 127.729449
+          }
+        }
+      },
+      {
+        "number": 9,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.333463,
+            "lon": 127.732249
+          }
+        }
+      }
+    ]
+  }
+]

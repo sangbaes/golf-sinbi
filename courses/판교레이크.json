@@ -1,0 +1,99 @@
+[
+  {
+    "name": "판교레이크",
+    "source": "satellite_manual",
+    "verified": false,
+    "holes": [
+      {
+        "number": 1,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.354241,
+            "lon": 127.073372
+          }
+        }
+      },
+      {
+        "number": 2,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.354019,
+            "lon": 127.073308
+          }
+        }
+      },
+      {
+        "number": 3,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.354311,
+            "lon": 127.07375
+          }
+        }
+      },
+      {
+        "number": 4,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.354055,
+            "lon": 127.073694
+          }
+        }
+      },
+      {
+        "number": 5,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.353842,
+            "lon": 127.073592
+          }
+        }
+      },
+      {
+        "number": 6,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.35423,
+            "lon": 127.074102
+          }
+        }
+      },
+      {
+        "number": 7,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.353976,
+            "lon": 127.074075
+          }
+        }
+      },
+      {
+        "number": 8,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.353757,
+            "lon": 127.073981
+          }
+        }
+      },
+      {
+        "number": 9,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.353893,
+            "lon": 127.074493
+          }
+        }
+      }
+    ]
+  }
+]

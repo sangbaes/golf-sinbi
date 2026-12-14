@@ -1,0 +1,189 @@
+[
+  {
+    "name": "더반GC",
+    "source": "satellite_manual",
+    "verified": false,
+    "holes": [
+      {
+        "number": 1,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.207504,
+            "lon": 127.489026
+          }
+        }
+      },
+      {
+        "number": 2,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.206068,
+            "lon": 127.488511
+          }
+        }
+      },
+      {
+        "number": 3,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.207982,
+            "lon": 127.491665
+          }
+        }
+      },
+      {
+        "number": 4,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.209132,
+            "lon": 127.494047
+          }
+        }
+      },
+      {
+        "number": 5,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.205692,
+            "lon": 127.490432
+          }
+        }
+      },
+      {
+        "number": 6,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.205265,
+            "lon": 127.493275
+          }
+        }
+      },
+      {
+        "number": 7,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.204201,
+            "lon": 127.48989
+          }
+        }
+      },
+      {
+        "number": 8,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.205077,
+            "lon": 127.489552
+          }
+        }
+      },
+      {
+        "number": 9,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.208897,
+            "lon": 127.49144
+          }
+        }
+      },
+      {
+        "number": 10,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.207273,
+            "lon": 127.488522
+          }
+        }
+      },
+      {
+        "number": 11,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.205833,
+            "lon": 127.488361
+          }
+        }
+      },
+      {
+        "number": 12,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.207581,
+            "lon": 127.491633
+          }
+        }
+      },
+      {
+        "number": 13,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.208957,
+            "lon": 127.494176
+          }
+        }
+      },
+      {
+        "number": 14,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.205556,
+            "lon": 127.489938
+          }
+        }
+      },
+      {
+        "number": 15,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.205282,
+            "lon": 127.492803
+          }
+        }
+      },
+      {
+        "number": 16,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.203949,
+            "lon": 127.490169
+          }
+        }
+      },
+      {
+        "number": 17,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.204816,
+            "lon": 127.489396
+          }
+        }
+      },
+      {
+        "number": 18,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.208713,
+            "lon": 127.491923
+          }
+        }
+      }
+    ]
+  }
+]

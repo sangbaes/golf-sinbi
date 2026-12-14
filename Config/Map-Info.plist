@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>MapProvider</key>
+	<string>$(MAP_PROVIDER)</string>
+	<key>MapAPIKey</key>
+	<string>$(MAP_API_KEY)</string>
+	<key>MapDiskCache</key>
+	<string>$(MAP_DISK_CACHE)</string>
+</dict>
+</plist>

@@ -1,0 +1,111 @@
+[
+  {
+    "name": "스카이밸리-마운틴",
+    "source": "satellite_manual",
+    "verified": false,
+    "holes": [
+      {
+        "number": 1,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.336807,
+            "lon": 127.733971
+          }
+        },
+        "tee": {
+          "lat": 37.333851,
+          "lon": 127.733499
+        }
+      },
+      {
+        "number": 2,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.339669,
+            "lon": 127.733064
+          }
+        }
+      },
+      {
+        "number": 3,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.34291,
+            "lon": 127.734185
+          }
+        }
+      },
+      {
+        "number": 4,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.338781,
+            "lon": 127.733719
+          }
+        },
+        "tee": {
+          "lat": 37.342799,
+          "lon": 127.734851
+        }
+      },
+      {
+        "number": 5,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.337412,
+            "lon": 127.733885
+          }
+        }
+      },
+      {
+        "number": 6,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.340492,
+            "lon": 127.73558
+          }
+        }
+      },
+      {
+        "number": 7,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.335659,
+            "lon": 127.736202
+          }
+        },
+        "tee": {
+          "lat": 37.339861,
+          "lon": 127.735859
+        }
+      },
+      {
+        "number": 8,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.337139,
+            "lon": 127.735291
+          }
+        }
+      },
+      {
+        "number": 9,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.333254,
+            "lon": 127.734293
+          }
+        }
+      }
+    ]
+  }
+]

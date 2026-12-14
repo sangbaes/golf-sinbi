@@ -1,0 +1,103 @@
+[
+  {
+    "name": "코리아퍼블릭CC",
+    "source": "satellite_manual",
+    "verified": false,
+    "holes": [
+      {
+        "number": 1,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.223195,
+            "lon": 127.123436
+          }
+        },
+        "tee": {
+          "lat": 37.223409,
+          "lon": 127.120222
+        }
+      },
+      {
+        "number": 2,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.222102,
+            "lon": 127.126628
+          }
+        }
+      },
+      {
+        "number": 3,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.223118,
+            "lon": 127.125136
+          }
+        }
+      },
+      {
+        "number": 4,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.222977,
+            "lon": 127.128264
+          }
+        }
+      },
+      {
+        "number": 5,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.224156,
+            "lon": 127.125292
+          }
+        }
+      },
+      {
+        "number": 6,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.224417,
+            "lon": 127.126681
+          }
+        }
+      },
+      {
+        "number": 7,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.224942,
+            "lon": 127.125555
+          }
+        }
+      },
+      {
+        "number": 8,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.223469,
+            "lon": 127.124364
+          }
+        }
+      },
+      {
+        "number": 9,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.223866,
+            "lon": 127.120094
+          }
+        }
+      }
+    ]
+  }
+]

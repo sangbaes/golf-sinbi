@@ -1,0 +1,612 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0073244AFA6FBFFCDCBA940F /* CourseModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26B292C6AAF6BBC60E8B6C83 /* CourseModels.swift */; };
+		06C9D6B0E55ED71173AA12C3 /* HoleMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A46AFB7A4575131097DC8270 /* HoleMapView.swift */; };
+		15B38AE6C3C0F4E4753F54E6 /* HoleSatelliteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5FE54834FB291C5F022771F /* HoleSatelliteView.swift */; };
+		171DF60BA5CDABDB5523D0C7 /* SyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 234282E3A1C40838CE35246E /* SyncManager.swift */; };
+		1AF16C11A01F897F0619B13E /* HoleSatelliteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5FE54834FB291C5F022771F /* HoleSatelliteView.swift */; };
+		1E29B5426CB92119D4E73D8B /* SwingCamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CF6917184CC68C5B4515F4 /* SwingCamView.swift */; };
+		1E810B3686444168763037B4 /* ChunkRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46133BEE4E82FACD73701CFE /* ChunkRecorder.swift */; };
+		1EA0934EDD640C324E2A1D4B /* GolfAssistApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F8CB97B0F8A9295D08C56A /* GolfAssistApp.swift */; };
+		20A0C83207E4EB3C05F7F18C /* RoundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A74D0C62B105F50D4F8FA09A /* RoundView.swift */; };
+		21CCD095E47C2B276839B099 /* RoundShotMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94B38D08BDD8F22F09311647 /* RoundShotMapView.swift */; };
+		22BED9FEC3409C97ACC2C91B /* ClipStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CF1708D1AFB6F06FCC9E35B /* ClipStore.swift */; };
+		23680A1F78F5B82927FACA03 /* CourseStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9C7D9DA726EC389BCC2888D /* CourseStore.swift */; };
+		2682C1362476956AEE1C1F4F /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AA771215624582627C312B2 /* ContentView.swift */; };
+		296BFE772A67FF518B56477C /* SyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 234282E3A1C40838CE35246E /* SyncManager.swift */; };
+		2B816464498D9043EA921079 /* RoundLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F34FBD46E7534210E041CB3A /* RoundLog.swift */; };
+		2F98D26541F30DA4AEC98003 /* courses.json in Resources */ = {isa = PBXBuildFile; fileRef = 8699ECC38186E4570191F1BD /* courses.json */; };
+		34FAEEACD7345391CAE0A981 /* RoundHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1886F633CC77288403568E2 /* RoundHistoryView.swift */; };
+		3790DB7F6A17DD0776B5D029 /* ChunkRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46133BEE4E82FACD73701CFE /* ChunkRecorder.swift */; };
+		44431170CC8C3F6B8FFF981A /* MapConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26C91EEE769446B236D50062 /* MapConfig.swift */; };
+		44EAAE0308AFF73252C95033 /* RoundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A74D0C62B105F50D4F8FA09A /* RoundView.swift */; };
+		4FB4DFF66573FD21A9272CC7 /* RoundHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1886F633CC77288403568E2 /* RoundHistoryView.swift */; };
+		5A114DCEDF8CA6B9EA373338 /* SwingCamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CF6917184CC68C5B4515F4 /* SwingCamView.swift */; };
+		5AE7BE1E5B5DCD72BFA48FE9 /* SimStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84C34A3AA8294BBCC593DC13 /* SimStore.swift */; };
+		655E6F216ECF578DD2CE4134 /* ClipAssembler.swift in Sources */ = {isa = PBXBuildFile; fileRef = D88B589A7847C9AAC876FB77 /* ClipAssembler.swift */; };
+		6D593DB56993D9FBFA419FAD /* SwingCamController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C4866553FB37446EB9625A6 /* SwingCamController.swift */; };
+		82C321077D54E4C5DB892910 /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2AB44E2A45C16561428137E /* LocationManager.swift */; };
+		84450DA1F9FE16A05658A8E7 /* courses.json in Resources */ = {isa = PBXBuildFile; fileRef = 8699ECC38186E4570191F1BD /* courses.json */; };
+		8A070FB3298BCC0B16944FB8 /* SwingTempoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA33851D804FC94C945829F4 /* SwingTempoView.swift */; };
+		8A995DF5B9F48185AA3B6547 /* GolfAssistApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F8CB97B0F8A9295D08C56A /* GolfAssistApp.swift */; };
+		8D97D35E16EE3518D30B84E1 /* SimStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84C34A3AA8294BBCC593DC13 /* SimStore.swift */; };
+		9CE90F2FB259F707CC81AD79 /* ClipAssembler.swift in Sources */ = {isa = PBXBuildFile; fileRef = D88B589A7847C9AAC876FB77 /* ClipAssembler.swift */; };
+		A698E0595DD3ECC9A7E11427 /* DebugConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 589DF315D23E612019B6EA0D /* DebugConfig.swift */; };
+		A8845BBFAB2E11FE6055BE6B /* CourseModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26B292C6AAF6BBC60E8B6C83 /* CourseModels.swift */; };
+		AABD1123435A018DA387A2B8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 34D43F0145E5883E51B38484 /* Assets.xcassets */; };
+		B0B3901A5755EA862F46E2BF /* SimReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B007FAD09459004D11A8189 /* SimReader.swift */; };
+		B1068C8BCC05EE49AA0C0C75 /* SwingCamController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C4866553FB37446EB9625A6 /* SwingCamController.swift */; };
+		B1D4A24C4803C1560826917F /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2AB44E2A45C16561428137E /* LocationManager.swift */; };
+		BAEAE5EFD0CAF472577B38A5 /* CourseStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9C7D9DA726EC389BCC2888D /* CourseStore.swift */; };
+		BFCDF0E8B334DAC7D66CE346 /* ClipStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CF1708D1AFB6F06FCC9E35B /* ClipStore.swift */; };
+		C11D94E05ABF936CE5CD0372 /* SwingTempoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA33851D804FC94C945829F4 /* SwingTempoView.swift */; };
+		CD310D72A98D2FEFB2392AB5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 34D43F0145E5883E51B38484 /* Assets.xcassets */; };
+		D1BF1732CEBFD886F688068C /* SwingDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959D9A62F9C638776A65AD0E /* SwingDetector.swift */; };
+		E0850EBED09CEF151B624F23 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AA771215624582627C312B2 /* ContentView.swift */; };
+		E4CFB4B57205706058BE8E6F /* MapConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26C91EEE769446B236D50062 /* MapConfig.swift */; };
+		E71B464B4AFC18FAD7CC72A4 /* GolfSinbi.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = FEEEF57117DD0EC4FCA008E1 /* GolfSinbi.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E7644DEA684FD3C0BB50E97C /* RoundLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F34FBD46E7534210E041CB3A /* RoundLog.swift */; };
+		EA75BCCDF0A04D2C09A4A4A1 /* SwingDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959D9A62F9C638776A65AD0E /* SwingDetector.swift */; };
+		ED8FD431BC10CB7088AE7453 /* HoleMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A46AFB7A4575131097DC8270 /* HoleMapView.swift */; };
+		F5AFCFB544D5B02BC3A3AB05 /* DebugConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 589DF315D23E612019B6EA0D /* DebugConfig.swift */; };
+		F871DDB5DC3B131D63088F36 /* RoundShotMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94B38D08BDD8F22F09311647 /* RoundShotMapView.swift */; };
+		FB4E6F2E9DC1C0D9485ABB1E /* SimReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B007FAD09459004D11A8189 /* SimReader.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B6CFB2C20D0387A9CAEF20C1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F105BE65A1A9041C25DABA90 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F57C6370902CC71F606D766C;
+			remoteInfo = GolfSinbi;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		514DD98CF5AB770C14EF28BF /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				E71B464B4AFC18FAD7CC72A4 /* GolfSinbi.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0CF1708D1AFB6F06FCC9E35B /* ClipStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipStore.swift; sourceTree = "<group>"; };
+		234282E3A1C40838CE35246E /* SyncManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncManager.swift; sourceTree = "<group>"; };
+		26B292C6AAF6BBC60E8B6C83 /* CourseModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseModels.swift; sourceTree = "<group>"; };
+		26C91EEE769446B236D50062 /* MapConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapConfig.swift; sourceTree = "<group>"; };
+		2AA771215624582627C312B2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		34D43F0145E5883E51B38484 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		46133BEE4E82FACD73701CFE /* ChunkRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChunkRecorder.swift; sourceTree = "<group>"; };
+		589DF315D23E612019B6EA0D /* DebugConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugConfig.swift; sourceTree = "<group>"; };
+		6B007FAD09459004D11A8189 /* SimReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimReader.swift; sourceTree = "<group>"; };
+		6C4866553FB37446EB9625A6 /* SwingCamController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwingCamController.swift; sourceTree = "<group>"; };
+		84C34A3AA8294BBCC593DC13 /* SimStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimStore.swift; sourceTree = "<group>"; };
+		8699ECC38186E4570191F1BD /* courses.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = courses.json; sourceTree = "<group>"; };
+		94B38D08BDD8F22F09311647 /* RoundShotMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundShotMapView.swift; sourceTree = "<group>"; };
+		959D9A62F9C638776A65AD0E /* SwingDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwingDetector.swift; sourceTree = "<group>"; };
+		A2AB44E2A45C16561428137E /* LocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationManager.swift; sourceTree = "<group>"; };
+		A2F8CB97B0F8A9295D08C56A /* GolfAssistApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GolfAssistApp.swift; sourceTree = "<group>"; };
+		A46AFB7A4575131097DC8270 /* HoleMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoleMapView.swift; sourceTree = "<group>"; };
+		A74D0C62B105F50D4F8FA09A /* RoundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundView.swift; sourceTree = "<group>"; };
+		A9C7D9DA726EC389BCC2888D /* CourseStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseStore.swift; sourceTree = "<group>"; };
+		C5FE54834FB291C5F022771F /* HoleSatelliteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoleSatelliteView.swift; sourceTree = "<group>"; };
+		D88B589A7847C9AAC876FB77 /* ClipAssembler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipAssembler.swift; sourceTree = "<group>"; };
+		DA33851D804FC94C945829F4 /* SwingTempoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwingTempoView.swift; sourceTree = "<group>"; };
+		E8D775B11D3828F3460C009A /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		E90C97B0EB20E590935A365C /* GolfSinbiiOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GolfSinbiiOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F0CF6917184CC68C5B4515F4 /* SwingCamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwingCamView.swift; sourceTree = "<group>"; };
+		F1886F633CC77288403568E2 /* RoundHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundHistoryView.swift; sourceTree = "<group>"; };
+		F34FBD46E7534210E041CB3A /* RoundLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoundLog.swift; sourceTree = "<group>"; };
+		FEEEF57117DD0EC4FCA008E1 /* GolfSinbi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GolfSinbi.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		23C1CA1229E3CFEC9C389CD3 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				46133BEE4E82FACD73701CFE /* ChunkRecorder.swift */,
+				D88B589A7847C9AAC876FB77 /* ClipAssembler.swift */,
+				0CF1708D1AFB6F06FCC9E35B /* ClipStore.swift */,
+				2AA771215624582627C312B2 /* ContentView.swift */,
+				26B292C6AAF6BBC60E8B6C83 /* CourseModels.swift */,
+				A9C7D9DA726EC389BCC2888D /* CourseStore.swift */,
+				589DF315D23E612019B6EA0D /* DebugConfig.swift */,
+				A2F8CB97B0F8A9295D08C56A /* GolfAssistApp.swift */,
+				A46AFB7A4575131097DC8270 /* HoleMapView.swift */,
+				C5FE54834FB291C5F022771F /* HoleSatelliteView.swift */,
+				A2AB44E2A45C16561428137E /* LocationManager.swift */,
+				26C91EEE769446B236D50062 /* MapConfig.swift */,
+				F1886F633CC77288403568E2 /* RoundHistoryView.swift */,
+				F34FBD46E7534210E041CB3A /* RoundLog.swift */,
+				94B38D08BDD8F22F09311647 /* RoundShotMapView.swift */,
+				A74D0C62B105F50D4F8FA09A /* RoundView.swift */,
+				6B007FAD09459004D11A8189 /* SimReader.swift */,
+				84C34A3AA8294BBCC593DC13 /* SimStore.swift */,
+				6C4866553FB37446EB9625A6 /* SwingCamController.swift */,
+				F0CF6917184CC68C5B4515F4 /* SwingCamView.swift */,
+				959D9A62F9C638776A65AD0E /* SwingDetector.swift */,
+				DA33851D804FC94C945829F4 /* SwingTempoView.swift */,
+				234282E3A1C40838CE35246E /* SyncManager.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		62F2C3CBE92866B3E6909436 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				34D43F0145E5883E51B38484 /* Assets.xcassets */,
+				8699ECC38186E4570191F1BD /* courses.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		700E8B15CC15BAD209F60BB6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				FEEEF57117DD0EC4FCA008E1 /* GolfSinbi.app */,
+				E90C97B0EB20E590935A365C /* GolfSinbiiOS.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B9D8DAF0637FA68014F52D44 = {
+			isa = PBXGroup;
+			children = (
+				C9991A2184534D9449431631 /* Config */,
+				62F2C3CBE92866B3E6909436 /* Resources */,
+				23C1CA1229E3CFEC9C389CD3 /* Sources */,
+				700E8B15CC15BAD209F60BB6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C9991A2184534D9449431631 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				E8D775B11D3828F3460C009A /* Base.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1CCBCB016DCD54AE95EC8568 /* GolfSinbiiOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F530FFFBB53B4B0AE0B084DC /* Build configuration list for PBXNativeTarget "GolfSinbiiOS" */;
+			buildPhases = (
+				8D82ADDF61FD861A413AC277 /* Sources */,
+				954ECBD0DD3001B82B7D52B2 /* Resources */,
+				514DD98CF5AB770C14EF28BF /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6783509B194718C3508F7382 /* PBXTargetDependency */,
+			);
+			name = GolfSinbiiOS;
+			packageProductDependencies = (
+			);
+			productName = GolfSinbiiOS;
+			productReference = E90C97B0EB20E590935A365C /* GolfSinbiiOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F57C6370902CC71F606D766C /* GolfSinbi */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 265ED8B75C556423457BBB3B /* Build configuration list for PBXNativeTarget "GolfSinbi" */;
+			buildPhases = (
+				3F0B0B91BB21378C15D50056 /* Sources */,
+				BC7C60B9333CD9D88396EF31 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GolfSinbi;
+			packageProductDependencies = (
+			);
+			productName = GolfSinbi;
+			productReference = FEEEF57117DD0EC4FCA008E1 /* GolfSinbi.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F105BE65A1A9041C25DABA90 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					1CCBCB016DCD54AE95EC8568 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					F57C6370902CC71F606D766C = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 3B40D68B39012FA02F515A75 /* Build configuration list for PBXProject "GolfSinbi" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = B9D8DAF0637FA68014F52D44;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 700E8B15CC15BAD209F60BB6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F57C6370902CC71F606D766C /* GolfSinbi */,
+				1CCBCB016DCD54AE95EC8568 /* GolfSinbiiOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		954ECBD0DD3001B82B7D52B2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CD310D72A98D2FEFB2392AB5 /* Assets.xcassets in Resources */,
+				84450DA1F9FE16A05658A8E7 /* courses.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC7C60B9333CD9D88396EF31 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AABD1123435A018DA387A2B8 /* Assets.xcassets in Resources */,
+				2F98D26541F30DA4AEC98003 /* courses.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3F0B0B91BB21378C15D50056 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3790DB7F6A17DD0776B5D029 /* ChunkRecorder.swift in Sources */,
+				655E6F216ECF578DD2CE4134 /* ClipAssembler.swift in Sources */,
+				22BED9FEC3409C97ACC2C91B /* ClipStore.swift in Sources */,
+				2682C1362476956AEE1C1F4F /* ContentView.swift in Sources */,
+				0073244AFA6FBFFCDCBA940F /* CourseModels.swift in Sources */,
+				BAEAE5EFD0CAF472577B38A5 /* CourseStore.swift in Sources */,
+				A698E0595DD3ECC9A7E11427 /* DebugConfig.swift in Sources */,
+				1EA0934EDD640C324E2A1D4B /* GolfAssistApp.swift in Sources */,
+				06C9D6B0E55ED71173AA12C3 /* HoleMapView.swift in Sources */,
+				1AF16C11A01F897F0619B13E /* HoleSatelliteView.swift in Sources */,
+				B1D4A24C4803C1560826917F /* LocationManager.swift in Sources */,
+				44431170CC8C3F6B8FFF981A /* MapConfig.swift in Sources */,
+				34FAEEACD7345391CAE0A981 /* RoundHistoryView.swift in Sources */,
+				2B816464498D9043EA921079 /* RoundLog.swift in Sources */,
+				21CCD095E47C2B276839B099 /* RoundShotMapView.swift in Sources */,
+				20A0C83207E4EB3C05F7F18C /* RoundView.swift in Sources */,
+				FB4E6F2E9DC1C0D9485ABB1E /* SimReader.swift in Sources */,
+				5AE7BE1E5B5DCD72BFA48FE9 /* SimStore.swift in Sources */,
+				6D593DB56993D9FBFA419FAD /* SwingCamController.swift in Sources */,
+				5A114DCEDF8CA6B9EA373338 /* SwingCamView.swift in Sources */,
+				D1BF1732CEBFD886F688068C /* SwingDetector.swift in Sources */,
+				8A070FB3298BCC0B16944FB8 /* SwingTempoView.swift in Sources */,
+				296BFE772A67FF518B56477C /* SyncManager.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8D82ADDF61FD861A413AC277 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1E810B3686444168763037B4 /* ChunkRecorder.swift in Sources */,
+				9CE90F2FB259F707CC81AD79 /* ClipAssembler.swift in Sources */,
+				BFCDF0E8B334DAC7D66CE346 /* ClipStore.swift in Sources */,
+				E0850EBED09CEF151B624F23 /* ContentView.swift in Sources */,
+				A8845BBFAB2E11FE6055BE6B /* CourseModels.swift in Sources */,
+				23680A1F78F5B82927FACA03 /* CourseStore.swift in Sources */,
+				F5AFCFB544D5B02BC3A3AB05 /* DebugConfig.swift in Sources */,
+				8A995DF5B9F48185AA3B6547 /* GolfAssistApp.swift in Sources */,
+				ED8FD431BC10CB7088AE7453 /* HoleMapView.swift in Sources */,
+				15B38AE6C3C0F4E4753F54E6 /* HoleSatelliteView.swift in Sources */,
+				82C321077D54E4C5DB892910 /* LocationManager.swift in Sources */,
+				E4CFB4B57205706058BE8E6F /* MapConfig.swift in Sources */,
+				4FB4DFF66573FD21A9272CC7 /* RoundHistoryView.swift in Sources */,
+				E7644DEA684FD3C0BB50E97C /* RoundLog.swift in Sources */,
+				F871DDB5DC3B131D63088F36 /* RoundShotMapView.swift in Sources */,
+				44EAAE0308AFF73252C95033 /* RoundView.swift in Sources */,
+				B0B3901A5755EA862F46E2BF /* SimReader.swift in Sources */,
+				8D97D35E16EE3518D30B84E1 /* SimStore.swift in Sources */,
+				B1068C8BCC05EE49AA0C0C75 /* SwingCamController.swift in Sources */,
+				1E29B5426CB92119D4E73D8B /* SwingCamView.swift in Sources */,
+				EA75BCCDF0A04D2C09A4A4A1 /* SwingDetector.swift in Sources */,
+				C11D94E05ABF936CE5CD0372 /* SwingTempoView.swift in Sources */,
+				171DF60BA5CDABDB5523D0C7 /* SyncManager.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		6783509B194718C3508F7382 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F57C6370902CC71F606D766C /* GolfSinbi */;
+			targetProxy = B6CFB2C20D0387A9CAEF20C1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		06B1988B05BF67F7AAD52D5B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = GolfAssist.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Map-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "골프거리";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "스윙 감지용 운동 세션에 사용합니다.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "골프 스윙 감지를 위한 운동 세션 실행에 사용합니다.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "현재 위치에서 그린까지의 거리를 계산하기 위해 위치를 사용합니다.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "골프 스윙을 감지하기 위해 손목의 동작 센서 데이터를 사용합니다.";
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(BUNDLE_ID_PREFIX).golfsinbi";
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).golfsinbi.watchkitapp";
+				PRODUCT_NAME = GolfSinbi;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+		1373A3B50C24D2692D3F0418 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Map-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "골프거리";
+				INFOPLIST_KEY_NSCameraUsageDescription = "스윙 순간의 영상을 자동으로 잘라 저장하기 위해 카메라를 사용합니다.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "현재 위치에서 그린까지의 거리를 계산하기 위해 위치를 사용합니다.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "임팩트 사운드를 클립에 함께 담기 위해 마이크를 사용합니다.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).golfsinbi";
+				PRODUCT_NAME = GolfSinbiiOS;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		33E6BFDBA9AC488AB6CD9BC1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Map-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "골프거리";
+				INFOPLIST_KEY_NSCameraUsageDescription = "스윙 순간의 영상을 자동으로 잘라 저장하기 위해 카메라를 사용합니다.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "현재 위치에서 그린까지의 거리를 계산하기 위해 위치를 사용합니다.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "임팩트 사운드를 클립에 함께 담기 위해 마이크를 사용합니다.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).golfsinbi";
+				PRODUCT_NAME = GolfSinbiiOS;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		6214A26474264B12FB79C1DC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = GolfAssist.entitlements;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Map-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "골프거리";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "스윙 감지용 운동 세션에 사용합니다.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "골프 스윙 감지를 위한 운동 세션 실행에 사용합니다.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "현재 위치에서 그린까지의 거리를 계산하기 위해 위치를 사용합니다.";
+				INFOPLIST_KEY_NSMotionUsageDescription = "골프 스윙을 감지하기 위해 손목의 동작 센서 데이터를 사용합니다.";
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "$(BUNDLE_ID_PREFIX).golfsinbi";
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).golfsinbi.watchkitapp";
+				PRODUCT_NAME = GolfSinbi;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		DBD127FD8017EE59F85F0555 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = E8D775B11D3828F3460C009A /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		F0A30BC410E021A317BC40B1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = E8D775B11D3828F3460C009A /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		265ED8B75C556423457BBB3B /* Build configuration list for PBXNativeTarget "GolfSinbi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6214A26474264B12FB79C1DC /* Debug */,
+				06B1988B05BF67F7AAD52D5B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		3B40D68B39012FA02F515A75 /* Build configuration list for PBXProject "GolfSinbi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DBD127FD8017EE59F85F0555 /* Debug */,
+				F0A30BC410E021A317BC40B1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F530FFFBB53B4B0AE0B084DC /* Build configuration list for PBXNativeTarget "GolfSinbiiOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1373A3B50C24D2692D3F0418 /* Debug */,
+				33E6BFDBA9AC488AB6CD9BC1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F105BE65A1A9041C25DABA90 /* Project object */;
+}

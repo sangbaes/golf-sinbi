@@ -1,0 +1,79 @@
+[
+  {
+    "name": "더반GC",
+    "file": "courses/더반GC.json",
+    "holes": 18,
+    "tees": 0,
+    "center": {
+      "lat": 37.206543,
+      "lon": 127.49082
+    },
+    "source": "satellite_manual"
+  },
+  {
+    "name": "스카이밸리-레이크",
+    "file": "courses/스카이밸리-레이크.json",
+    "holes": 9,
+    "tees": 0,
+    "center": {
+      "lat": 37.336936,
+      "lon": 127.730147
+    },
+    "source": "satellite_manual"
+  },
+  {
+    "name": "스카이밸리-마운틴",
+    "file": "courses/스카이밸리-마운틴.json",
+    "holes": 9,
+    "tees": 3,
+    "center": {
+      "lat": 37.338014,
+      "lon": 127.734466
+    },
+    "source": "satellite_manual"
+  },
+  {
+    "name": "월송리CC",
+    "file": "courses/월송리CC.json",
+    "holes": 18,
+    "tees": 18,
+    "center": {
+      "lat": 37.41629,
+      "lon": 127.821953
+    },
+    "source": "satellite_manual"
+  },
+  {
+    "name": "지산퍼블릭",
+    "file": "courses/지산퍼블릭.json",
+    "holes": 9,
+    "tees": 9,
+    "center": {
+      "lat": 37.211448,
+      "lon": 127.330406
+    },
+    "source": "satellite_manual"
+  },
+  {
+    "name": "코리아퍼블릭CC",
+    "file": "courses/코리아퍼블릭CC.json",
+    "holes": 9,
+    "tees": 1,
+    "center": {
+      "lat": 37.223582,
+      "lon": 127.12505
+    },
+    "source": "satellite_manual"
+  },
+  {
+    "name": "판교레이크",
+    "file": "courses/판교레이크.json",
+    "holes": 9,
+    "tees": 0,
+    "center": {
+      "lat": 37.354036,
+      "lon": 127.073819
+    },
+    "source": "satellite_manual"
+  }
+]

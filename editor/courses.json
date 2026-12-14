@@ -1,0 +1,985 @@
+[
+  {
+    "name": "더반GC",
+    "source": "satellite_manual",
+    "verified": false,
+    "holes": [
+      {
+        "number": 1,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.207504,
+            "lon": 127.489026
+          }
+        }
+      },
+      {
+        "number": 2,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.206068,
+            "lon": 127.488511
+          }
+        }
+      },
+      {
+        "number": 3,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.207982,
+            "lon": 127.491665
+          }
+        }
+      },
+      {
+        "number": 4,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.209132,
+            "lon": 127.494047
+          }
+        }
+      },
+      {
+        "number": 5,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.205692,
+            "lon": 127.490432
+          }
+        }
+      },
+      {
+        "number": 6,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.205265,
+            "lon": 127.493275
+          }
+        }
+      },
+      {
+        "number": 7,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.204201,
+            "lon": 127.48989
+          }
+        }
+      },
+      {
+        "number": 8,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.205077,
+            "lon": 127.489552
+          }
+        }
+      },
+      {
+        "number": 9,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.208897,
+            "lon": 127.49144
+          }
+        }
+      },
+      {
+        "number": 10,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.207273,
+            "lon": 127.488522
+          }
+        }
+      },
+      {
+        "number": 11,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.205833,
+            "lon": 127.488361
+          }
+        }
+      },
+      {
+        "number": 12,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.207581,
+            "lon": 127.491633
+          }
+        }
+      },
+      {
+        "number": 13,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.208957,
+            "lon": 127.494176
+          }
+        }
+      },
+      {
+        "number": 14,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.205556,
+            "lon": 127.489938
+          }
+        }
+      },
+      {
+        "number": 15,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.205282,
+            "lon": 127.492803
+          }
+        }
+      },
+      {
+        "number": 16,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.203949,
+            "lon": 127.490169
+          }
+        }
+      },
+      {
+        "number": 17,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.204816,
+            "lon": 127.489396
+          }
+        }
+      },
+      {
+        "number": 18,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.208713,
+            "lon": 127.491923
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "스카이밸리-레이크",
+    "source": "satellite_manual",
+    "verified": false,
+    "holes": [
+      {
+        "number": 1,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.336888,
+            "lon": 127.731364
+          }
+        }
+      },
+      {
+        "number": 2,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.339925,
+            "lon": 127.731466
+          }
+        }
+      },
+      {
+        "number": 3,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.340364,
+            "lon": 127.729111
+          }
+        }
+      },
+      {
+        "number": 4,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.337481,
+            "lon": 127.731037
+          }
+        }
+      },
+      {
+        "number": 5,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.339054,
+            "lon": 127.727008
+          }
+        }
+      },
+      {
+        "number": 6,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.334461,
+            "lon": 127.728912
+          }
+        }
+      },
+      {
+        "number": 7,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.333719,
+            "lon": 127.730725
+          }
+        }
+      },
+      {
+        "number": 8,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.337071,
+            "lon": 127.729449
+          }
+        }
+      },
+      {
+        "number": 9,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.333463,
+            "lon": 127.732249
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "스카이밸리-마운틴",
+    "source": "satellite_manual",
+    "verified": false,
+    "holes": [
+      {
+        "number": 1,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.336807,
+            "lon": 127.733971
+          }
+        },
+        "tee": {
+          "lat": 37.333851,
+          "lon": 127.733499
+        }
+      },
+      {
+        "number": 2,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.339669,
+            "lon": 127.733064
+          }
+        }
+      },
+      {
+        "number": 3,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.34291,
+            "lon": 127.734185
+          }
+        }
+      },
+      {
+        "number": 4,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.338781,
+            "lon": 127.733719
+          }
+        },
+        "tee": {
+          "lat": 37.342799,
+          "lon": 127.734851
+        }
+      },
+      {
+        "number": 5,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.337412,
+            "lon": 127.733885
+          }
+        }
+      },
+      {
+        "number": 6,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.340492,
+            "lon": 127.73558
+          }
+        }
+      },
+      {
+        "number": 7,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.335659,
+            "lon": 127.736202
+          }
+        },
+        "tee": {
+          "lat": 37.339861,
+          "lon": 127.735859
+        }
+      },
+      {
+        "number": 8,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.337139,
+            "lon": 127.735291
+          }
+        }
+      },
+      {
+        "number": 9,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.333254,
+            "lon": 127.734293
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "월송리CC",
+    "source": "satellite_manual",
+    "verified": false,
+    "holes": [
+      {
+        "number": 1,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.410434,
+            "lon": 127.824957
+          }
+        },
+        "tee": {
+          "lat": 37.41366,
+          "lon": 127.822757
+        }
+      },
+      {
+        "number": 2,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.413229,
+            "lon": 127.826099
+          }
+        },
+        "tee": {
+          "lat": 37.410358,
+          "lon": 127.825493
+        }
+      },
+      {
+        "number": 3,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.413856,
+            "lon": 127.827269
+          }
+        },
+        "tee": {
+          "lat": 37.413826,
+          "lon": 127.825756
+        }
+      },
+      {
+        "number": 4,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.41196,
+            "lon": 127.827156
+          }
+        },
+        "tee": {
+          "lat": 37.413758,
+          "lon": 127.827778
+        }
+      },
+      {
+        "number": 5,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.413417,
+            "lon": 127.829152
+          }
+        },
+        "tee": {
+          "lat": 37.411755,
+          "lon": 127.827564
+        }
+      },
+      {
+        "number": 6,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.416059,
+            "lon": 127.825955
+          }
+        },
+        "tee": {
+          "lat": 37.414188,
+          "lon": 127.828417
+        }
+      },
+      {
+        "number": 7,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.414316,
+            "lon": 127.825574
+          }
+        },
+        "tee": {
+          "lat": 37.416659,
+          "lon": 127.825381
+        }
+      },
+      {
+        "number": 8,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.412352,
+            "lon": 127.825456
+          }
+        },
+        "tee": {
+          "lat": 37.413357,
+          "lon": 127.825327
+        }
+      },
+      {
+        "number": 9,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.413583,
+            "lon": 127.823573
+          }
+        },
+        "tee": {
+          "lat": 37.4119,
+          "lon": 127.825241
+        }
+      },
+      {
+        "number": 10,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.41622,
+            "lon": 127.819356
+          }
+        },
+        "tee": {
+          "lat": 37.414742,
+          "lon": 127.82157
+        }
+      },
+      {
+        "number": 11,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.419245,
+            "lon": 127.816164
+          }
+        },
+        "tee": {
+          "lat": 37.415641,
+          "lon": 127.817076
+        }
+      },
+      {
+        "number": 12,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.421793,
+            "lon": 127.816406
+          }
+        },
+        "tee": {
+          "lat": 37.421014,
+          "lon": 127.814598
+        }
+      },
+      {
+        "number": 13,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.42498,
+            "lon": 127.815784
+          }
+        },
+        "tee": {
+          "lat": 37.422206,
+          "lon": 127.816835
+        }
+      },
+      {
+        "number": 14,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.421806,
+            "lon": 127.815312
+          }
+        },
+        "tee": {
+          "lat": 37.42472,
+          "lon": 127.814813
+        }
+      },
+      {
+        "number": 15,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.419637,
+            "lon": 127.818353
+          }
+        },
+        "tee": {
+          "lat": 37.419769,
+          "lon": 127.814947
+        }
+      },
+      {
+        "number": 16,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.41775,
+            "lon": 127.817366
+          }
+        },
+        "tee": {
+          "lat": 37.41922,
+          "lon": 127.818713
+        }
+      },
+      {
+        "number": 17,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.417298,
+            "lon": 127.819211
+          }
+        },
+        "tee": {
+          "lat": 37.4168,
+          "lon": 127.817361
+        }
+      },
+      {
+        "number": 18,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.415292,
+            "lon": 127.822006
+          }
+        },
+        "tee": {
+          "lat": 37.417094,
+          "lon": 127.820311
+        }
+      }
+    ]
+  },
+  {
+    "name": "지산퍼블릭",
+    "source": "satellite_manual",
+    "verified": false,
+    "holes": [
+      {
+        "number": 1,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.21233,
+            "lon": 127.331449
+          }
+        },
+        "tee": {
+          "lat": 37.212099,
+          "lon": 127.328348
+        }
+      },
+      {
+        "number": 2,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.21249,
+            "lon": 127.328421
+          }
+        },
+        "tee": {
+          "lat": 37.212639,
+          "lon": 127.331393
+        }
+      },
+      {
+        "number": 3,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.211877,
+            "lon": 127.331393
+          }
+        },
+        "tee": {
+          "lat": 37.211853,
+          "lon": 127.328284
+        }
+      },
+      {
+        "number": 4,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.213336,
+            "lon": 127.334424
+          }
+        },
+        "tee": {
+          "lat": 37.212037,
+          "lon": 127.331645
+        }
+      },
+      {
+        "number": 5,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.211857,
+            "lon": 127.33246
+          }
+        },
+        "tee": {
+          "lat": 37.213007,
+          "lon": 127.333514
+        }
+      },
+      {
+        "number": 6,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.210501,
+            "lon": 127.329282
+          }
+        },
+        "tee": {
+          "lat": 37.211661,
+          "lon": 127.330969
+        }
+      },
+      {
+        "number": 7,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.209021,
+            "lon": 127.330084
+          }
+        },
+        "tee": {
+          "lat": 37.210151,
+          "lon": 127.328665
+        }
+      },
+      {
+        "number": 8,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.210294,
+            "lon": 127.327863
+          }
+        },
+        "tee": {
+          "lat": 37.208816,
+          "lon": 127.329507
+        }
+      },
+      {
+        "number": 9,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.211328,
+            "lon": 127.328279
+          }
+        },
+        "tee": {
+          "lat": 37.210328,
+          "lon": 127.328381
+        }
+      }
+    ]
+  },
+  {
+    "name": "코리아퍼블릭CC",
+    "source": "satellite_manual",
+    "verified": false,
+    "holes": [
+      {
+        "number": 1,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.223195,
+            "lon": 127.123436
+          }
+        },
+        "tee": {
+          "lat": 37.223409,
+          "lon": 127.120222
+        }
+      },
+      {
+        "number": 2,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.222102,
+            "lon": 127.126628
+          }
+        }
+      },
+      {
+        "number": 3,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.223118,
+            "lon": 127.125136
+          }
+        }
+      },
+      {
+        "number": 4,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.222977,
+            "lon": 127.128264
+          }
+        }
+      },
+      {
+        "number": 5,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.224156,
+            "lon": 127.125292
+          }
+        }
+      },
+      {
+        "number": 6,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.224417,
+            "lon": 127.126681
+          }
+        }
+      },
+      {
+        "number": 7,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.224942,
+            "lon": 127.125555
+          }
+        }
+      },
+      {
+        "number": 8,
+        "par": 3,
+        "green": {
+          "center": {
+            "lat": 37.223469,
+            "lon": 127.124364
+          }
+        }
+      },
+      {
+        "number": 9,
+        "par": 5,
+        "green": {
+          "center": {
+            "lat": 37.223866,
+            "lon": 127.120094
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "판교레이크",
+    "source": "satellite_manual",
+    "verified": false,
+    "holes": [
+      {
+        "number": 1,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.354241,
+            "lon": 127.073372
+          }
+        }
+      },
+      {
+        "number": 2,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.354019,
+            "lon": 127.073308
+          }
+        }
+      },
+      {
+        "number": 3,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.354311,
+            "lon": 127.07375
+          }
+        }
+      },
+      {
+        "number": 4,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.354055,
+            "lon": 127.073694
+          }
+        }
+      },
+      {
+        "number": 5,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.353842,
+            "lon": 127.073592
+          }
+        }
+      },
+      {
+        "number": 6,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.35423,
+            "lon": 127.074102
+          }
+        }
+      },
+      {
+        "number": 7,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.353976,
+            "lon": 127.074075
+          }
+        }
+      },
+      {
+        "number": 8,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.353757,
+            "lon": 127.073981
+          }
+        }
+      },
+      {
+        "number": 9,
+        "par": 4,
+        "green": {
+          "center": {
+            "lat": 37.353893,
+            "lon": 127.074493
+          }
+        }
+      }
+    ]
+  }
+]

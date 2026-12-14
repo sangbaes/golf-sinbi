@@ -1,0 +1,9 @@
+// Local.xcconfig 로 복사해서 쓰세요. 이 파일(예시)만 커밋됩니다.
+
+BUNDLE_ID_PREFIX = com.yourname
+DEVELOPMENT_TEAM = ABCDE12345
+
+// 브이월드 인증키: https://www.vworld.kr → 오픈API → 인증키 발급 (국내 전용, 무료)
+MAP_PROVIDER = vworld
+MAP_API_KEY = 여기에-발급받은-키
+MAP_DISK_CACHE = NO

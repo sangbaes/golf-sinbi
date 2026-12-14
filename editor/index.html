@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GolfAssist 코스 좌표 편집기</title>
+<script>
+// 웹 배포(cleanUrls)에서 /golf-editor (끝 슬래시 없음)로 접근하면 상대경로(vendor/…)가
+// 사이트 루트 기준으로 풀려 지도 라이브러리가 404 난다 → 슬래시 붙은 주소로 정규화.
+if (location.protocol.startsWith('http') && /\/golf-editor$/.test(location.pathname)) {
+  location.replace(location.pathname + '/' + location.search + location.hash);
+}
+</script>
+<!-- Leaflet 1.9.4 (vendor/map.*): 같은 위치에서 우선 로드 — CDN·키워드 필터 차단 환경 대응.
+     없으면(예: naver_greens serve 구버전) unpkg → cdnjs 순 폴백 -->
+<link rel="stylesheet" href="vendor/map.css"
+      onerror="this.onerror=()=>{this.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'};this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'">
+<script src="vendor/map.js"></script>
+<!-- 선택: 사이트 운영자용 지도 키 설정 (없으면 404 무시). 형식: window.MAP_CONFIG = { provider: "vworld", key: "…", domain: "https://example.com" } -->
+<script src="map-config.js"></script>
+<script>window.L || document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>');</script>
+<script>window.L || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"><\/script>');</script>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 -apple-system, system-ui, sans-serif; display: flex; height: 100vh; }
+  #map { flex: 1; }
+  #panel { width: 360px; padding: 12px; overflow-y: auto; border-left: 1px solid #8884; }
+  h1 { font-size: 15px; margin: 0 0 8px; }
+  label { display: block; font-weight: 600; margin: 10px 0 3px; }
+  input, select, textarea, button { font: inherit; }
+  input[type=text], select, textarea { width: 100%; padding: 6px; border: 1px solid #8886; border-radius: 6px; background: transparent; color: inherit; }
+  textarea { height: 110px; font-family: ui-monospace, monospace; font-size: 12px; }
+  .row { display: flex; gap: 6px; align-items: center; }
+  .row > * { flex: 1; }
+  button { padding: 6px 10px; border: 1px solid #8886; border-radius: 6px; background: #8882; color: inherit; cursor: pointer; white-space: nowrap; }
+  button.primary { background: #2e8b57; color: #fff; border-color: #2e8b57; }
+  button.detect { background: #1a6fd4; color: #fff; border-color: #1a6fd4; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button:active:not(:disabled) { opacity: .7; }
+  #cursorBanner { margin: 10px 0; padding: 8px; border-radius: 8px; background: #2e8b5722; font-weight: 700; text-align: center; }
+  #status { margin: 6px 0; padding: 6px 8px; border-radius: 8px; background: #1a6fd422; font-size: 12px; display: none; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12px; }
+  th, td { border: 1px solid #8884; padding: 3px 5px; text-align: center; }
+  td.pt { cursor: pointer; }
+  td.pt.set { color: #2e8b57; }
+  td.pt.active { outline: 2px solid #2e8b57; outline-offset: -2px; }
+  td.par { cursor: pointer; }
+  .hint { color: #888; font-size: 12px; margin: 4px 0; }
+  .marker-label { background: #2e8b57; color: #fff; border-radius: 10px; padding: 1px 5px; font-size: 11px; font-weight: 700; white-space: nowrap; text-align: center; box-shadow: 0 0 0 1px #fff; }
+  .marker-label.fb { background: #555; }
+  .marker-label.tee { background: #d97706; }
+  .coord-box { background: #000a; color: #fff; padding: 2px 8px; border-radius: 6px; font: 11px ui-monospace, monospace; }
+  #searchWrap { position: relative; }
+  .ac-list { position: absolute; top: 100%; left: 0; right: 0; z-index: 1100; background: Canvas; border: 1px solid #8886; border-radius: 6px; max-height: 240px; overflow-y: auto; box-shadow: 0 4px 12px #0003; }
+  .ac-item { padding: 6px 8px; cursor: pointer; font-size: 13px; text-align: left; }
+  .ac-item:hover, .ac-item.sel { background: #2e8b5722; }
+  .ac-sub { color: #888; font-size: 11px; margin-left: 6px; }
+  #saveDot { font-size: 11px; font-weight: 400; color: #2e8b57; margin-left: 6px; opacity: 0; transition: opacity .4s; }
+  details > summary { font-weight: 600; margin: 10px 0 3px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <h1>⛳️ GolfAssist 코스 편집기<span id="saveDot">✓ 자동 저장됨</span></h1>
+
+  <label>골프장 찾기</label>
+  <div class="row" id="searchWrap">
+    <input id="search" type="text" placeholder="이름 일부 입력 (예: 지산)" style="flex:2" autocomplete="off">
+    <button onclick="doSearch()">찾기</button>
+    <div class="ac-list" id="acList" style="display:none"></div>
+  </div>
+  <p class="hint">전국 골프장 661곳 이름으로 바로 이동. 목록에 없으면 [찾기]로 주소·지명 검색.</p>
+  <div id="status"></div>
+
+  <details id="mapSec">
+    <summary>위성지도 설정 <span id="mapState" class="hint"></span></summary>
+    <div class="row" style="margin-top:6px">
+      <select id="mapProvider" style="flex:0 0 auto">
+        <option value="vworld">브이월드 (국내, 무료)</option>
+        <option value="esri">Esri (ArcGIS Location Platform)</option>
+      </select>
+      <input id="mapKey" type="text" placeholder="인증키 / API 키" autocomplete="off">
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button onclick="applyMapSettings()">적용</button>
+      <button onclick="clearMapSettings()">키 지우기</button>
+    </div>
+    <p class="hint">위성지도는 <b>본인이 발급받은 키</b>로 표시합니다 — 키와 공급자 약관(출처 표기 등)은 발급받은 사람이 지킵니다.
+      키는 이 브라우저에만 저장되고 어디에도 전송되지 않습니다(지도 서버 요청 제외).
+      브이월드: <a href="https://www.vworld.kr" target="_blank" rel="noopener">vworld.kr</a> → 오픈API → 인증키 발급.
+      키가 없으면 OpenStreetMap 일반 지도로 표시됩니다(그린 위치가 보이면 그대로 찍을 수 있음).</p>
+  </details>
+
+  <label>코스</label>
+  <div class="row">
+    <select id="courseSel" onchange="switchCourse(this.selectedIndex)"></select>
+    <button onclick="addCourse()" style="flex:0 0 auto">＋</button>
+    <button onclick="removeCourse()" style="flex:0 0 auto">－</button>
+  </div>
+  <input id="courseName" type="text" placeholder="코스 이름 (예: 블루원용인CC WEST)" style="margin-top:6px">
+
+  <label>찍기 모드</label>
+  <div class="row">
+    <select id="mode" onchange="onModeChange()">
+      <option value="center">중앙만 (빠름)</option>
+      <option value="fcb">앞·중앙·뒤 3점</option>
+    </select>
+    <div class="row" style="flex:1">
+      <span style="flex:0 0 auto">Par</span>
+      <input id="defaultPar" type="text" value="4" style="width:48px;flex:0 0 48px">
+    </div>
+  </div>
+
+  <div id="cursorBanner">지도를 클릭해 1번홀 중앙을 찍으세요</div>
+
+  <div class="row">
+    <button onclick="targetCell(0,'tee')">1번 티 찍기</button>
+    <button onclick="addHole()">홀 추가 ＋</button>
+    <button onclick="removeLastHole()">마지막 홀 삭제</button>
+    <button onclick="resetCourse()">코스 초기화</button>
+  </div>
+  <div class="row" style="margin-top:6px">
+    <button id="undoBtn" disabled onclick="undoEdit()">↩ 되돌리기 (Ctrl+Z)</button>
+  </div>
+  <p class="hint">좌표 칸 클릭 = 다시 찍기 · Par 칸 클릭 = 파 수정 · 마커 드래그 = 미세 조정</p>
+
+  <table id="holeTable"></table>
+
+  <label>파일</label>
+  <div class="row">
+    <button onclick="document.getElementById('fileInput').click()">파일 열기</button>
+    <button onclick="loadAppCourses()">앱 코스 불러오기</button>
+    <button class="primary" onclick="exportActive()">현재 코스 저장 (.json)</button>
+    <button class="primary" onclick="exportAll()">전체 저장 (코스별)</button>
+  </div>
+  <input type="file" id="fileInput" accept=".json" style="display:none" onchange="openFile(this.files[0])">
+
+  <details id="calibSec">
+    <summary>홀맵 캘리브레이션 (워치 홀 상세도)</summary>
+    <p class="hint">홀 상세도 이미지(<code>h1_…</code>, <code>h2_…</code> 파일명)를 선택한 뒤,
+      홀마다 이미지에서 <b>그린 중앙 → 티</b> 순서로 클릭하세요. 앵커는 코스 JSON 의
+      <code>image</code> 필드로 저장됩니다(이미지 파일 자체는 저장되지 않으니 창을 다시 열면
+      이미지만 다시 선택). 워치 위치 표시에는 각 홀의 <b>티 GPS 좌표</b>도 필요합니다.</p>
+    <div class="row">
+      <button onclick="document.getElementById('calibFiles').click()">이미지 선택</button>
+      <button onclick="calibStepHole(-1)">◀ 이전 홀</button>
+      <button onclick="calibStepHole(1)">다음 홀 ▶</button>
+    </div>
+    <input type="file" id="calibFiles" accept="image/*" multiple style="display:none" onchange="calibLoad(this.files)">
+    <div id="calibInfo" class="hint"></div>
+    <div id="calibWrap" style="position:relative;display:none;margin-top:6px">
+      <img id="calibImg" style="width:100%;display:block;border-radius:8px;cursor:crosshair" onclick="calibClick(event)">
+    </div>
+  </details>
+
+  <details id="advSec">
+    <summary>고급 — 네이버 홀라벨·AI 그린인식 (로컬 전용)</summary>
+    <div class="row">
+      <button id="detectBtn" class="detect" disabled onclick="detectGreens()">그린인식 (현재 화면)</button>
+    </div>
+    <p class="hint" id="serverHint">로컬 서버 필요: <code>python3 tools/naver_greens.py serve</code> 실행 후
+      <code>http://localhost:8765</code> 로 여세요. 서버가 있으면 네이버 위성(홀 번호 라벨) 레이어와 그린인식이 활성화됩니다.</p>
+  </details>
+
+  <label>JSON (붙여넣기 → 불러오기 / 복사)</label>
+  <textarea id="jsonOut" placeholder="여기에 JSON 을 붙여넣고 '불러오기'를 누르면 편집할 수 있어요. 다중 코스 배열도 지원합니다."></textarea>
+  <div class="row" style="margin-top:6px">
+    <button onclick="importJSON()">불러오기</button>
+    <button onclick="copyJSON()">현재 코스 복사</button>
+    <button onclick="copyBounds()">화면 NW/SE 복사</button>
+  </div>
+</div>
+
+<script id="golfdb">
+// 전국 골프장 661곳 (OpenStreetMap, 2026-11 추출) — [이름, 위도, 경도]
+const GOLF_DB=[["123 GC",37.63964,126.90557],["18홀 파크 골프장",37.50284,126.87074],["360도CC",37.29709,127.73594],["Beomeo Golf Range",35.86273,128.63221],["IN코스",37.41989,127.81859],["JJ골프연습장",37.25447,127.0906],["JNJ골프리조트",34.797,126.97263],["K밸리컨트리클럽",36.0739,127.35509],["OK CC",35.81762,127.26155],["River Bend Golf Course",36.97283,126.98904],["SBS골프 스크린",34.93251,128.08399],["SG골프",36.60412,127.29005],["SG스마트스크린골프",35.23016,128.8605],["SG아름다운CC",36.84535,126.9194],["The Lakes at Osan",37.07971,127.02178],["The royal golf club",37.58101,126.90578],["W5NF",37.25634,126.44859],["YJC골프클럽",37.2795,127.60146],["가산골프랜드",35.33216,126.94778],["가야CC",35.27299,128.89858],["가평베네스트GC",37.80051,127.30444],["감곡CC",37.12941,127.69742],["강남300CC",37.38391,127.18159],["갤럭시골프클럽",34.7904,127.64164],["거산스포렉스 골프연습장",37.07294,129.39973],["거제뷰CC",34.87921,128.58906],["거창골프랜드",35.67525,127.89205],["건국골프연습장",36.94714,127.91043],["게이트볼장",37.13395,126.92894],["경기경찰청CC",37.30079,127.1314],["경원골프연습장",35.35009,129.04517],["경주CC",35.86594,129.26052],["경주신라CC",35.85563,129.28574],["경희골프랜드",37.25104,127.08975],["고령오펠GC",35.81455,128.38064],["고성CC",34.94542,128.35646],["고성노벨CC",35.06744,128.40664],["고양 CC",37.63531,126.85805],["고창칸트리클럽",35.52106,126.50549],["곤지암GC",37.32986,127.29832],["골드그린GC",35.5075,129.07432],["골드나인CC",36.61449,127.61891],["골드레이크CC",34.95927,126.87408],["골든베이골프&리조트",36.70702,126.17286],["골프 연습장",35.27532,129.23693],["골프연습장",37.3754,126.62901],["골프연습장",36.60591,127.36278],["골프연습장",37.88788,127.73665],["골프연습장",36.37577,128.14353],["골프연습장",35.2747,128.89681],["골프연습장",37.40277,126.92907],["골프연습장",37.492,129.10663],["골프연습장",35.22452,126.86773],["골프장",35.90503,128.84803],["골프장",36.84963,127.20659],["골프장",37.54246,126.96786],["골프장",37.17758,128.19567],["골프장",37.34265,127.09568],["골프장",37.52237,127.61517],["골프존",35.61607,127.28841],["골프존",34.77559,127.64761],["골프존조이마루",36.37704,127.39096],["골프존카운티 드래곤",35.43572,127.34221],["골프존카운티 무주",35.83173,127.63373],["골프존카운티 사천",35.00973,127.95335],["골프존카운티 사천",35.02167,127.95689],["골프존카운티 선산",36.15717,128.45022],["골프존카운티 선운",35.493,126.64587],["골프존카운티 순천",35.04662,127.30621],["골프존카운티 안성H",37.09567,127.33453],["골프존카운티 안성W",37.07603,127.19437],["골프존카운티 진천",36.81623,127.40253],["골프존카운티 천안",36.80327,127.3061],["골프존카운티 청통",35.98768,128.81215],["골프존카운티 화랑",36.82106,127.46956],["골프존카운티감포",35.77548,129.48429],["골프존파크",34.75776,127.66417],["골프존파크",35.21225,128.0673],["골프존파크",34.77001,127.70303],["골프클럽Q",37.04619,127.39109],["골프학습장",35.94214,126.68433],["광명 골프 클럽",37.46983,126.87874],["광양CC",34.95482,127.70827],["광주CC",35.30964,127.17273],["광주골프연습장",37.41292,127.24564],["구니컨트리클럽",36.25252,128.54534],["구룡대CC",36.31677,127.23484],["구미CC",36.16826,128.48342],["구미파크골프장",36.14414,128.37354],["구평골프클럽",36.08843,128.43162],["국제골프연습장",37.36236,127.1526],["군산 컨트리클럽",35.8927,126.6528],["군위오펠GC",36.11492,128.68226],["그라운드 골프장",36.99329,126.91705],["그랜드 골프클럽",35.21678,128.69605],["그랜드CC",36.72137,127.37926],["그레이스 골프 연습장",35.32167,129.03423],["그린골프연습장",36.67546,127.4996],["그린골프연습장",37.6214,127.31196],["그린골프존",35.7241,126.7412],["그린골프클럽",37.81764,127.14637],["그린필드 CC",33.46479,126.64513],["그린필드 골프",37.38024,126.94807],["그린힐CC",37.35915,127.43237],["그린힐골프클럽",37.62142,127.31094],["글렌로스CC",37.29457,127.18102],["금강 아난 티 골프 앤 스파 리조트",38.70957,128.20898],["금강CC",37.24017,127.60094],["금강파크골프장",36.47418,127.26998],["금곡골프프라자",35.25083,129.01102],["금과골프장",35.35484,127.08346],["금당골프클럽",34.95104,127.52264],["기산골프존파크",37.2211,127.05119],["기장동원로얄컨트리클럽",35.2574,129.1894],["기흥CC",37.19307,127.1477],["기흥수상골프연습장",37.23199,127.09985],["김제스파힐스CC",35.83064,126.91702],["김포 씨사이드 CC",37.70297,126.53427],["김해상록GC",35.2735,128.79688],["나인브릿지CC",33.33966,126.40111],["나주컨트리클럽",34.94013,126.64064],["나주힐스컨트리클럽",34.89183,126.72499],["남부CC",37.26291,127.12529],["남서울컨트리클럽",37.38223,127.08429],["남성대체력단련장",36.1559,127.77415],["남수원CC",37.21714,127.00657],["남악파크골프장",34.813,126.47942],["남안동컨트리클럽",36.47382,128.61206],["남양골프랜드",37.21927,126.80454],["남양주CC",37.68017,127.21481],["남여주GC",37.224,127.62794],["남원상록GC",35.41584,127.29526],["남일밸리",36.76742,127.11758],["남촌CC",37.35153,127.4189],["남춘천CC",37.79087,127.69205],["내장산골프&리조트",35.50365,126.86679],["네오골프연습장",35.64402,129.3315],["노스팜CC",37.78632,126.91204],["뉴그린골프연습장",35.23053,128.85504],["뉴서울CC",37.42458,127.21261],["뉴스프링빌2CC 백화산",36.28356,127.87101],["뉴스프링빌CC 이천",37.15681,127.42342],["뉴코리아 CC",37.66599,126.87891],["다니파크골프장",37.37457,126.85752],["다산베아채CC",34.54686,126.76114],["다이아몬드CC",35.42331,129.03157],["담양다이너스티CC",35.30832,127.0205],["대가야CC",35.71552,128.25207],["대구컨트리클럽 (Daegue Country Club)",35.86584,128.81126],["대련골프클럽",36.04553,129.33284],["대영베이스컨트리클럽",36.94613,127.83563],["대영힐스컨트리클럽",36.95189,127.85406],["대한골프클럽",37.6956,126.84579],["대호단양CC",37.0874,128.27591],["더 골프존",37.35977,127.15056],["더 그레이스컨트리클럽",35.66094,128.64397],["더나인골프클럽",35.79777,127.03018],["더스타휴 골프앤리조트",37.47598,127.70046],["더스테이힐링파크 링스파3골프",37.65899,127.52311],["더크로스비 골프클럽",37.23272,127.41402],["더클래식컨트리클럽",33.36875,126.68342],["더플레이어스GC",37.77619,127.74889],["더힐컨트리클럽",36.27572,127.16806],["덕소골프클럽",37.58749,127.20625],["덕포골프랜드",34.90842,128.70581],["도고칸트리구락부",36.77884,126.89028],["동구스크린골프(Dong-gu Screen Golf)",35.49229,129.4204],["동락파크 골프장",36.09395,128.40058],["동래배네스트CC",35.26336,129.09915],["동부산컨트리클럽",35.35833,129.18497],["동부양산 파크골프장",35.37829,129.16424],["동서울골프클럽",37.47162,127.33756],["동서울레스피아 골프&리조트",37.4011,127.87559],["동여주CC",37.21845,127.61748],["동원로얄CC 통영",34.81103,128.4282],["동원썬밸리CC",37.48398,127.78939],["동촌GC",37.05512,127.74425],["동훈힐마루CC",35.49543,128.49416],["두류골프연습장",35.84543,128.55304],["드림파크CC",37.57756,126.63455],["드비치GC",35.0121,128.67399],["디오션CC",34.64769,127.6273],["디원골프연습장'",37.6531,127.25926],["떼제베 골프장(TGV CC)",36.66598,127.32167],["라데나 골프 클럽",37.84012,127.7232],["라데나 골프 클럽 클럽하우스",37.84117,127.71873],["라비돌CC",37.18893,126.9852],["라비에벨CC",37.74163,127.76347],["라온GC",33.33946,126.27989],["라온프라이빗CC",33.37762,126.24094],["라헨느골프리조트",33.45723,126.60927],["레이크 골프 클럽",37.2502,127.08788],["레이크사이드CC",37.31012,127.17207],["레이크우드컨트리클럽",37.78066,127.08821],["레이크힐스경남컨트리클럽",35.30956,128.57334],["레이크힐스용인CC",37.13009,127.18371],["레인보우힐스CC",37.02576,127.64869],["렉스필드CC",37.40322,127.42151],["로드힐스CC",37.74002,127.72495],["로얄힐스CC",36.72249,126.33776],["론볼장",37.16008,127.11144],["롯데스카이힐 제주C.C. (Lotte Sky Hill jeju)",33.28776,126.40679],["롯데스카이힐CC",36.30287,126.90479],["롯데스카이힐CC",36.30994,126.91249],["루나엑스골프장",35.91173,129.31566],["루나힐스안성컨트리클럽",37.1191,127.26821],["루트52컨트리클럽",37.34773,127.72385],["르오네트컨트리클럽",35.25009,127.09481],["리더스골프 구미본점",36.11127,128.33369],["리더스컨트리클럽",35.47551,128.81472],["리버휠 골프랜드",37.38116,127.24403],["리베라CC",37.19023,127.10774],["리앤리CC",37.87546,127.36379],["링크나인 골프클럽",37.16974,126.75386],["마론뉴데이CC",36.86581,127.25655],["마스터피스컨트리클럽",35.70468,128.21492],["마에스트로CC",37.10461,127.26257],["마우나오션CC",35.6848,129.3743],["마이다스구미골프아카데미",36.08215,128.47256],["마이다스레이크이천 골프앤리조트",37.17338,127.52371],["메이플비치",37.74375,128.969],["메이플코스",37.43517,127.81104],["명가 골프존",35.22316,126.83425],["명밀양 컨트리클럽",35.45887,128.73485],["명성 골프 연습장",35.22405,126.83521],["모나크CC",37.00732,127.62723],["목동골프타운",37.51581,126.85446],["목포골프클럽",34.82548,126.39371],["몽베르CC",38.08262,127.30608],["무등산CC",35.04451,126.93597],["무안CC",34.96405,126.40561],["무안클린밸리CC",34.94106,126.4589],["무주덕유산CC",35.88386,127.72407],["문경GC",36.71485,128.15603],["문화골프클럽",36.61179,127.29433],["미성PGA골프클럽",35.82352,128.62035],["밀양노벨CC",35.47663,128.86192],["밀양에스파크컨트리클럽",35.49586,128.82776],["박휘철골프아카데미",34.78428,127.69348],["발리오스CC",37.11629,126.86055],["방어진공원 골프연습장",35.50926,129.41916],["백양우리컨트리클럽",35.42023,126.80891],["백제컨트리클럽",36.34355,126.79356],["버디스크린골프존",36.60762,127.2941],["버치힐CC",37.65563,128.70594],["벌교파3골프장",34.83501,127.27276],["베뉴지CC",37.84778,127.46741],["베르힐CC 영종",37.52793,126.56364],["베르힐CC 함평",35.07477,126.5667],["베스타골프",35.22216,129.14672],["베스트 골프스쿨",35.18233,126.93412],["베스트밸리GC",37.75706,126.88583],["베어즈베스트청라GC",37.54942,126.62831],["베어크리크G.C",37.91113,127.28808],["베어크리크GC 춘천",37.76882,127.71992],["베이스타즈CC",35.58914,129.43469],["보라컨트리클럽",35.49487,129.13311],["보령베이스CC",36.3306,126.61885],["보문골프클럽",35.85973,129.27281],["보성CC",34.82065,127.21985],["보성에덴CC",34.75354,127.05239],["봉곡마스터골프클럽",36.15127,128.30177],["부곡컨트리클럽",35.44746,128.57874],["부산컨트리클럽",35.29848,129.09051],["부안골프연습장",35.70897,126.73232],["부안스크린골프",35.71879,126.72757],["부영 골프연습장",35.01668,126.80129],["부영CC",33.36027,126.71661],["부영CC순천",34.93735,127.55572],["블랙밸리CC",37.22294,129.06602],["블랙스톤 벨포레CC",36.84498,127.58732],["블랙스톤CC",33.3379,126.30856],["블랙스톤이천GC",37.16597,127.61816],["블루버드CC",37.38479,127.36847],["블루원 디아너스 C.C.",35.82314,129.29766],["블루원 스크린",36.13312,128.32318],["블루원 용인CC",37.12956,127.32191],["블루원상주CC",36.33544,127.93964],["블루헤런GC",37.38325,127.64652],["비에이비스타CC",37.17919,127.41768],["비치골프연습장",35.1441,129.1139],["비콘힐스골프클럽",37.62453,127.86879],["빅토리아CC",37.17906,127.63021],["빛고을CC",35.09783,126.8994],["사우스링스 영암",34.73673,126.43051],["사우스링스영암",34.72743,126.43067],["사우스스프링스CC",37.17583,127.45682],["사우스케이프오너스클럽",34.8373,128.07165],["사이언스 대덕 CC",36.40465,127.39043],["사이프러스CC",33.41343,126.74386],["사천체력단련장",35.10134,128.08407],["산성골프연습장",37.55379,127.15878],["삼삼컨트리클럽",35.10985,128.04758],["삼창골프연습장",34.82564,126.39446],["상떼힐익산CC",35.96175,127.02767],["상무대체력단련장",35.25133,126.59192],["상주파크골프장",36.42267,128.19159],["샌드파인GC",37.79984,128.88106],["샤인데일골프리조트",37.67456,127.56513],["샤인빌파크CC-PALM코스",33.34851,126.79108],["샤인빌파크CC-RIVER코스",33.34249,126.78336],["샴발라CC",37.86671,127.25877],["서경타니CC",35.09881,128.01997],["서라벌골프클럽",35.68853,129.2787],["서산VIP골프연습장",36.80242,126.44155],["서산수컨트리클럽",36.98979,126.4457],["서서울CC",37.73224,126.89667],["서안성골프클럽",37.06179,127.14159],["서울공항 체력단련장",37.43082,127.11103],["서원밸리CC",37.81857,126.89237],["서원힐스CC",37.81792,126.90308],["서이천 골프 클럽",37.29448,127.40726],["서창퍼블릭골프장",37.36284,127.16592],["서평택골프클럽 파3골프장",36.99226,126.85904],["석정힐CC",35.4269,126.73854],["선그린골프클럽",34.82325,126.39459],["선리치GC",35.95084,129.2061],["선봉대 체력단련장",37.24769,127.18191],["설악썬밸리CC",38.31378,128.50247],["설해원",38.05233,128.66337],["성문안CC",37.39844,127.83387],["성저 파크 골프장",37.68122,126.74237],["세라지오CC",37.32776,127.65764],["세레니티CC",36.54694,127.3884],["세븐밸리CC",36.0153,128.46198],["세이지우드CC 홍천",37.88272,128.11751],["세인트포 CC",33.52026,126.73784],["세일CC",37.02591,127.67298],["세종레이캐슬CC",36.6182,127.19116],["세종에머슨컨트리클럽",36.69993,127.17765],["세종필드골프클럽",36.53506,127.25758],["세현CC",37.18805,127.1891],["센추리21CC",37.28272,127.85142],["센테리움",37.02865,127.78505],["소노펠리체CC 델피노",38.21026,128.49246],["소노펠리체CC 비발디파크 EAST",37.66348,127.68612],["소노펠리체CC 비발디파크 WEST",37.64027,127.67706],["소피아그린CC",37.17824,127.70446],["솔라고컨트리클럽",36.69339,126.32216],["솔모로CC",37.19125,127.58868],["솔트베이GC",37.39113,126.77166],["송도 유니버스 골프클럽",37.35759,126.65331],["송도GC",37.41312,126.65094],["송원골프랜드",36.48334,127.17146],["송추CC",37.79682,126.91052],["수원CC",37.28049,127.1231],["수원골프연습장",37.24515,127.02359],["순창CC",35.38932,127.12341],["순천CC",34.86705,127.40195],["스마트 KU골프파빌리온",37.82399,126.87666],["스카이21",36.67481,127.4805],["스카이72 골프장 바다코스 (제5활주로 건설 예정지)",37.47949,126.47018],["스카이72 골프장 하늘코스",37.45138,126.4824],["스카이골프랜드",37.40287,126.92192],["스카이밸리CC",37.33233,127.72808],["스카이뷰CC",35.68802,127.7124],["스타CC",37.08393,127.69972],["스톤게이트CC",35.28749,129.20069],["스톤비치컨트리클럽",36.68784,126.15803],["스프링데일CC",33.32968,126.63729],["시그너스CC",37.17498,127.73553],["시엘골프클럽 (Ciel Golf Club)",35.99459,128.85577],["신동그린힐스CC",35.96113,128.47663],["신라CC",37.36147,127.69761],["신봉골프연습장",37.3243,127.08658],["신안CC",37.09459,127.24803],["신원CC",37.18148,127.24573],["써닝포인트CC",37.14423,127.42159],["써미트컨트리클럽",35.8385,127.32445],["썬밸리CC",37.04019,127.46385],["썬힐GC",37.87468,127.34798],["아난티 남해 골프클럽",34.77662,127.85271],["아난티 중앙 골프클럽",36.93756,127.33923],["아난티클럽 서울",37.62045,127.48174],["아네스빌CC",35.78633,126.9607],["아덴힐리조트앤골프클럽",33.34622,126.36751],["아델스코트CC",35.70097,128.08481],["아라미르 골프앤리조트",35.08989,128.7471],["아리스타CC",36.0839,127.1282],["아리지CC",37.2154,127.59647],["아산CC",36.84321,127.01496],["아세코밸리골프클럽클럽하우스",37.36795,126.76974],["아시아나CC",37.25585,127.28121],["아시아드CC",35.28428,129.24278],["아일랜드CC",37.23075,126.56279],["아크로 컨트리클럽",34.86741,126.79035],["아트피아 골프클럽",35.82948,128.62666],["안강레전드골프클럽",35.99801,129.16232],["안동레이크골프클럽",36.56425,128.77578],["안동리버힐 컨트리클럽",36.48971,128.57267],["안성CC",37.03765,127.4054],["안성베네스트골프클럽",37.02033,127.38554],["안양 컨트리클럽",37.33764,126.94176],["알펜시아 트룬CC",37.65358,128.65789],["알펜시아700GC",37.66285,128.68835],["알프스대영CC",37.46468,128.07234],["애플밸리컨트리클럽",36.22415,128.05941],["양산CC",35.40021,129.04309],["양산동원로얄컨트리클럽",35.39532,129.02114],["양주CC",37.64312,127.35412],["양지파인CC",37.21526,127.29418],["양평TPC골프클럽",37.41367,127.64546],["어등산CC",35.16671,126.77252],["에덴벨리컨트리클럽",35.42746,128.9932],["에덴블루CC",37.05457,127.38761],["에버그린 골프클럽",36.11343,128.43657],["에버리스CC",33.37444,126.36149],["에버힐골프클럽",36.52005,127.45152],["에스골프클럽",36.02851,129.33517],["에스앤골프리조트",36.2835,126.55496],["에스앤제이스포츠",37.49453,127.50255],["에스페란사골프클럽",35.80506,127.00676],["에이스 골프연습장",35.83617,127.12309],["에이원 CC",35.37542,129.17451],["에이치원클럽",37.18504,127.39936],["에코랜드 CC",33.46074,126.67153],["에콜리안 정선CC",37.22272,128.68355],["에콜리안CC 거창",35.69281,128.05378],["에콜리안광산CC",35.10802,126.74218],["에콜리안영광CC",35.29677,126.50051],["에콜리안제천CC",37.17283,128.23837],["엘리시안제주CC",33.37478,126.37775],["엘리체컨트리클럽",34.95434,126.92055],["엠스클럽의성컨트리클럽",36.28171,128.55625],["엠투골프장",37.22456,126.72943],["여수경도골프앤리조트CC",34.71485,127.7251],["여수시티파크리조트",34.77579,127.68604],["여주썬밸리CC",37.26877,127.73391],["염주파크골프장",35.13306,126.88147],["영남알프스CC",35.54162,129.09702],["영재 파3골프랜드",37.25883,127.60337],["오너스GC",37.77157,127.65825],["오동도코스",34.71374,127.7209],["오라CC",33.44522,126.51072],["오렌지듄스 GC",37.35107,126.58929],["오렌지듄스영종GC",37.43423,126.46016],["오르비스GC",35.4498,129.27507],["오산대학교 골프연습장",37.15605,127.05776],["오산체력단련장",37.07624,127.00197],["오션비치CC",36.34262,129.37201],["오션힐스 영천CC",36.0438,129.0137],["오션힐스 청도GC",35.6754,128.81345],["오션힐스 포항CC",36.24487,129.35333],["오창에딘버러컨트리클럽",36.73394,127.42804],["오크밸리CC",37.4268,127.82105],["오크힐스CC",37.40644,127.81191],["오투리조트 CC",37.15791,128.94863],["오펠골프클럽 (O'phell Golf Club)",36.01003,129.05457],["옥과기안CC",35.28847,127.16279],["옥스필드CC",37.52013,127.84684],["올림픽CC",37.72094,126.89218],["왕성드림센터",37.36854,126.92711],["용인CC",37.1125,127.34515],["용인플라자CC",37.13382,127.14082],["용전골프 연습장",36.36051,127.43557],["용평CC",37.64841,128.70431],["용평나인GC",37.64461,128.68955],["우리들CC",33.30688,126.58741],["우정힐스CC",36.76727,127.21973],["울산컨트리클럽",35.44228,129.18391],["울진마린CC",36.88799,129.39777],["웅포골프클럽",36.06918,126.88986],["원더클럽 파가니카CC",37.75232,127.61392],["월드CC",36.76572,128.56151],["월드스크린골프",35.5553,129.25948],["웨스트오션CC",35.35291,126.41755],["웰리힐리CC",37.48084,128.23635],["웰링턴CC",37.16634,127.42421],["위너스골프",37.4601,126.89912],["위례골프장",37.47818,127.15746],["윈체스트GC",36.96109,127.28801],["유니밸리컨트리클럽",35.68056,128.29429],["유니아일랜드 골프&스파 리조트",37.65788,126.34576],["유사밸리골프연습장",35.12663,128.55253],["유성컨트리클럽",36.35516,127.29479],["육군체력단련장",35.2798,128.35944],["육림골프클럽",37.91635,127.72019],["은화삼CC",37.21585,127.21976],["의령리온CC",35.35598,128.18311],["의령친환경골프장",35.29242,128.29238],["이글골프연습장",35.11523,126.85375],["이글골프장",36.99103,126.92255],["이글몬트CC",37.09572,127.32741],["이동골프연습장",36.02489,129.33784],["이동골프연습장",36.0134,129.34089],["이븐데일CC",36.68282,127.6057],["이스턴컨트리클럽",36.16264,129.36268],["이스트밸리CC",37.40686,127.38477],["이스트힐CC",35.72353,129.37532],["이지스카이CC",36.28901,128.5409],["이천실크밸리GC",37.08125,127.57402],["이포CC",37.38964,127.49828],["인그레인골프클럽",37.70774,126.56553],["인서울27골프클럽",37.54856,126.79316],["인천국제CC",37.56125,126.65266],["인천그랜드CC",37.5139,126.63841],["인천환경공단골프장",37.34908,126.61641],["인터불고 CC",35.79446,128.76145],["인터불고GC(퍼블릭)",37.33125,127.97615],["인피션 골프클럽",37.60239,126.60525],["일동레이크GC",37.93002,127.31781],["일라이트CC",36.15438,127.79133],["일레븐CC",37.09139,127.7385],["일산스프링힐스 CC",37.65619,126.81191],["일진골프연습장",34.76434,127.68815],["임페리얼레이크CC",37.02713,127.86924],["자유CC",37.20857,127.56786],["잠실골프연습장",37.50779,127.08061],["장수골프리조트",35.67823,127.60134],["장현그린골프클럽",37.72828,127.17742],["잭니클라우스 골프클럽",37.37985,126.62439],["전주샹그릴라CC",35.70355,127.20079],["정산컨트리클럽",35.25404,128.8084],["정선군 파크 골프장",37.38507,128.66888],["정원골프",37.61297,126.71832],["제이골프",36.16175,128.35108],["제이원골프(J-Won Golf)",37.4333,127.20723],["제이유제이골프클럽",37.24,126.61074],["제이퍼블릭골프클럽",37.74932,126.84703],["제일컨트리클럽",37.32707,126.86809],["제주컨트리클럽",33.43054,126.58203],["제주힐 CC",33.43944,126.6026],["젠스필드CC",37.03909,127.52006],["조광컨트리(Jogwang Country)",37.40373,127.21243],["조아밸리 CC",34.98709,126.93957],["조일프라자골프클럽",37.23411,127.15586],["죽향CC",35.26731,126.99316],["중문골프클럽 (Joong-Moon Country Club)",33.24958,126.40518],["중부 골프연습장",35.57092,129.34982],["중부CC",37.33471,127.35127],["중앙 골프연습장",36.3292,127.40168],["중앙골프연습장",36.1292,128.32477],["중원GC",37.06907,127.99183],["중흥레포츠클럽",34.80251,126.46865],["지곡그린골프연습장",36.02503,129.32854],["지산CC",37.2158,127.33284],["진산골프클럽",35.27515,127.91132],["진양밸리GC",37.02982,127.46582],["진주컨트리클럽",35.17525,128.23634],["참밸리CC",37.86482,127.13207],["창원컨트리클럽",35.2628,128.66387],["창평CC(골프장)",35.22287,127.01469],["창평골프",35.23132,127.02952],["창포스카이골프랜드",36.07333,129.3671],["처인CC",37.17102,127.22118],["천룡CC",36.94856,127.38808],["천안상록CC",36.74295,127.28128],["청평마이다스CC",37.66482,127.45579],["충성대체력단련장",35.99732,128.99392],["충주골프연습장",36.95312,127.91338],["충주호파크골프장",37.01378,127.91597],["충주호파크골프장",37.01897,127.9227],["칠곡아이위시CC",35.94494,128.37356],["칠원골프랜드",35.27126,128.51755],["칼레이트CC",36.21079,128.52401],["캐슬렉스 제주CC",33.33999,126.3481],["캐슬렉스서울GC",37.49784,127.16647],["캐슬파인GC",37.30072,127.74456],["코리아CC",37.22025,127.15445],["코리아CC 퍼블릭코스",37.22355,127.12413],["코리아나 스크린골프존",35.2157,126.82703],["코스카CC",36.93,127.62236],["크라운 CC",33.52945,126.6961],["클럽디거창CC",35.59293,127.90435],["클럽디보은CC",36.51014,127.69155],["클럽디속리산",36.44597,127.7823],["클럽모우CC",37.69328,127.5659],["클럽비전힐스CC",37.64147,127.26975],["킹스데일CC",37.01911,127.8141],["타미우스GC",33.35204,126.38737],["타이거CC",37.92397,126.89205],["탑스텐리조트 동강시스타CC",37.21467,128.51169],["태광CC",37.28385,127.08683],["태기산CC",37.58492,128.31932],["태인컨트리클럽",35.68025,126.96434],["태호 골프연습장",35.22433,126.83256],["테디밸리 골프&리조트",33.28964,126.34324],["통도 파인이스트 컨트리클럽",35.48649,129.10036],["트리니티클럽",37.20776,127.57661],["티클라우드CC",37.96544,127.08816],["파나시아골프클럽",36.8861,126.79064],["파라지오 컨트리클럽",36.29346,128.55406],["파미힐스CC",36.00357,128.44277],["파스텔 골프클럽",37.50997,127.00965],["파인리즈CC",38.24862,128.54254],["파인밸리CC",37.37391,129.20697],["파인비치골프링크스",34.6979,126.26506],["파인코스",37.4243,127.81868],["파인크리크CC",37.09321,127.23172],["파인허스트골프클럽",36.84001,127.04449],["파인힐스CC",35.03643,127.273],["파인힐클럽하우스",37.18954,127.03832],["파크 골프",37.83274,128.41679],["파크골프장",37.48978,126.55438],["파크골프장",35.21988,126.8556],["파크골프장",35.19614,126.85795],["파크밸리GC",37.39309,128.01026],["팔공컨트리클럽",35.99023,128.72287],["퍼팅연습장",37.50061,126.86974],["페럼클럽",37.20921,127.68452],["펜타뷰골프클럽",35.7406,128.85842],["포도CC",36.0416,128.05809],["포라이즌CC",34.90012,127.44875],["포레스트CC",37.87407,127.27177],["포웰CC",35.23664,128.78078],["포천 아도니스CC",37.968,127.17039],["포천GC",37.84111,127.23789],["포천힐스 CC",37.8859,127.24014],["포항CC",36.22298,129.33599],["포항건강랜드 골프연습장",36.02792,129.33326],["푸른솔GC 장성",35.25025,126.71242],["프라자골프클럽",37.69687,126.73496],["프렌즈스크린",34.77545,127.64768],["프리스턴벨리 CC",37.65554,127.45309],["프릭스골프",35.84282,128.63299],["프린세스GC",36.65361,127.11176],["플라자CC 설악",38.21085,128.5386],["피플레이 골프클럽",35.28608,128.86731],["핀크스 GC",33.31147,126.38913],["필그린GC",36.62258,127.64312],["필로스CC",37.93823,127.33119],["하남골프존플러스",35.17617,126.80244],["하이망 CC점",37.17563,128.46277],["하이원CC",37.1737,128.8454],["한국골프연습장",35.34236,129.06426],["한라산CC",33.4441,126.5458],["한림광릉CC(회원제)",37.75741,127.24368],["한림안성CC",37.08576,127.1982],["한미르대덕CC",36.41886,127.40158],["한성CC",37.3103,127.11774],["한양 CC",37.65682,126.85661],["한양파인 CC",37.65458,126.8662],["한원컨트리클럽",37.15951,127.13342],["한천파크골프장",36.64053,128.44331],["한탄강CC",38.16612,127.29216],["한프로 아카데미",35.72897,126.72457],["함평엘리체CC",35.00446,126.5569],["함평천지CC",35.05353,126.5003],["해림골프클럽",35.89878,128.81469],["해병대체력단련장",37.15672,126.94015],["해비치CC",37.61343,127.2977],["해솔리아CC",37.20794,127.18916],["해슬리나인브릿지CC",37.25395,127.6165],["해운대비치골프&리조트",35.22356,129.21947],["해운대컨트리클럽",35.36594,129.19943],["해피니스CC",35.00199,126.8355],["향남파크골프장",37.11213,126.90649],["현대골프연습장",35.72508,126.74335],["현대골프연습장",36.96791,126.42563],["화산CC",37.15264,127.23516],["화성골프클럽",37.22719,126.83488],["화성상록GC",37.19352,127.13108],["화순CC",34.97165,126.90897],["화순파크골프장",34.92043,126.98358],["화이트 골프연습장",37.13807,126.94289],["화이트그린랜드(White Green Land)",37.4039,127.20987],["휘닉스평창 CC",37.58821,128.33745],["휘슬링락CC",37.76649,127.67445],["휴리스골프",37.65145,126.58943],["히든밸리골프클럽",36.90858,127.30888],["힐드로사이CC",37.59373,127.71042]];
+</script>
+<script>
+// 지도 라이브러리 로드 실패 시: 백지 대신 원인과 해결책을 보여준다
+if (!window.L) {
+  document.getElementById('map').innerHTML =
+    '<div style="display:flex;height:100%;align-items:center;justify-content:center;text-align:center;padding:24px;line-height:1.7">' +
+    '지도 라이브러리를 불러오지 못했습니다.<br>' +
+    '네트워크(사내망·광고차단 확장프로그램)가 CDN(unpkg.com, cdnjs.cloudflare.com, cdn.jsdelivr.net)을 막고 있지 않은지 확인한 뒤<br>' +
+    '<b>새로고침(⌘R / F5)</b> 해 주세요.</div>';
+  throw new Error('Leaflet 로드 실패');
+}
+// ---------- 상태: 다중 코스 ----------
+// course: { name, holes: [ {par, center|null, front|null, back|null} ] }  (index+1 = 홀 번호)
+let state = { courses: [{ name: "", holes: [] }], active: 0 };
+let cursor = { hole: 0, point: "center" };
+const markers = {}; // "h-point" -> marker (활성 코스만 표시)
+const POINTS = { center: "중앙", front: "앞", back: "뒤", tee: "티" };
+
+function C() { return state.courses[state.active]; }
+
+// ---------- 지도 ----------
+// 위성지도는 각자 발급받은 키로만 쓴다(공개 코드에 키 없음).
+// 우선순위: 이 브라우저에 저장한 설정 > 사이트 운영자의 map-config.js > 키 없음(OSM 일반 지도).
+const MAP_KEY_STORE = 'golf-editor-map';
+function mapSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(MAP_KEY_STORE) || 'null');
+    if (saved && saved.key) return { source: 'browser', ...saved };
+  } catch (e) {}
+  const site = window.MAP_CONFIG;
+  if (site && site.key) return { source: 'site', ...site };
+  return { provider: 'none' };
+}
+function makeBaseLayer(cfg) {
+  const key = encodeURIComponent(cfg.key || '');
+  if (cfg.provider === 'vworld' && key) {
+    const dom = cfg.domain ? `?domain=${encodeURIComponent(cfg.domain)}` : '';
+    return L.tileLayer(`https://api.vworld.kr/req/wmts/1.0.0/${key}/Satellite/{z}/{y}/{x}.jpeg${dom}`, {
+      maxZoom: 20, maxNativeZoom: 19,
+      attribution: '영상 © <a href="https://www.vworld.kr">브이월드</a>(국토교통부)'
+    });
+  }
+  if (cfg.provider === 'esri' && key) {
+    return L.tileLayer(`https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${key}`, {
+      maxZoom: 20, maxNativeZoom: 18,
+      attribution: 'Powered by <a href="https://www.esri.com">Esri</a> | Sources: Esri, Vantor, Earthstar Geographics, and the GIS User Community'
+    });
+  }
+  // 키 없음: OSM 일반 지도 (위성 아님). OSM 타일 이용 정책상 가벼운 사용·출처 표기 조건.
+  return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 20, maxNativeZoom: 19,
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  });
+}
+let mapCfg = mapSettings();
+let baseLayer = makeBaseLayer(mapCfg);   // 현재 배경 레이어
+const map = L.map('map', { layers: [baseLayer] }).setView([37.5, 127.05], 13);
+map.attributionControl.addAttribution('골프장 목록 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
+function renderMapState() {
+  const names = { vworld: '브이월드 위성', esri: 'Esri 위성', none: '키 없음 · 일반 지도' };
+  const where = mapCfg.source === 'site' ? ' (사이트 기본 키)' : '';
+  document.getElementById('mapState').textContent = '— ' + (names[mapCfg.provider] || names.none) + where;
+  document.getElementById('mapProvider').value = mapCfg.provider === 'esri' ? 'esri' : 'vworld';
+  document.getElementById('mapKey').value = mapCfg.source === 'browser' ? (mapCfg.key || '') : '';
+  if (mapCfg.provider === 'none') document.getElementById('mapSec').open = true;
+}
+function switchBaseLayer() {
+  map.removeLayer(baseLayer);
+  baseLayer = makeBaseLayer(mapCfg);
+  baseLayer.addTo(map);
+  baseLayer.bringToBack();
+  renderMapState();
+}
+function applyMapSettings() {
+  const key = document.getElementById('mapKey').value.trim();
+  if (!key) { alert('키를 입력하세요.'); return; }
+  localStorage.setItem(MAP_KEY_STORE, JSON.stringify({ provider: document.getElementById('mapProvider').value, key }));
+  mapCfg = mapSettings();
+  switchBaseLayer();
+}
+function clearMapSettings() {
+  localStorage.removeItem(MAP_KEY_STORE);
+  mapCfg = mapSettings();
+  switchBaseLayer();
+}
+renderMapState();
+map.on('click', e => setPoint(cursor.hole, cursor.point, e.latlng.lat, e.latlng.lng));
+
+// 마우스 좌표 표시
+const coordBox = L.control({ position: 'bottomleft' });
+coordBox.onAdd = () => { const d = L.DomUtil.create('div', 'coord-box'); d.id = 'coordBox'; d.textContent = '—'; return d; };
+coordBox.addTo(map);
+map.on('mousemove', e => {
+  document.getElementById('coordBox').textContent = `${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
+});
+
+// 로컬 서버 감지 → 네이버 레이어 + 그린인식 활성화
+let naverLayer = null;
+fetch('/api/ping').then(r => r.ok ? r.json() : Promise.reject()).then(j => {
+  if (!j.ok) return;
+  naverLayer = L.tileLayer('/api/tile/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '위성 © NAVER' });
+  L.control.layers({ '기본 지도': baseLayer, '네이버 위성 (홀번호 라벨)': naverLayer }, null, { collapsed: false }).addTo(map);
+  naverLayer.addTo(map); // 기본을 네이버로
+  document.getElementById('detectBtn').disabled = false;
+  document.getElementById('serverHint').textContent = '네이버 위성 레이어 활성 — 골프장을 화면에 꽉 차게 맞춘 뒤 [그린인식] 을 누르세요.';
+  document.getElementById('advSec').open = true;   // 로컬 서버 감지 시 고급 섹션 자동 펼침
+}).catch(() => {});
+
+// ---------- 그린 인식 ----------
+async function detectGreens() {
+  const b = map.getBounds();
+  if (map.getZoom() < 14) { alert('너무 넓습니다. 골프장이 화면에 꽉 차도록 확대하세요.'); return; }
+  const q = `nw=${b.getNorth().toFixed(6)},${b.getWest().toFixed(6)}` +
+            `&se=${b.getSouth().toFixed(6)},${b.getEast().toFixed(6)}&zoom=17`;
+  status('그린 인식 중… 타일 수집 + AI 판독에 1~3분 걸립니다.');
+  document.getElementById('detectBtn').disabled = true;
+  try {
+    const r = await fetch('/api/detect?' + q);
+    const j = await r.json();
+    if (j.error) { alert(j.error); return; }
+    if (!j.length) { alert('그린을 찾지 못했습니다. 홀 번호가 보이는 줌(네이버 레이어)에서 다시 시도하세요.'); return; }
+    pushUndo();
+    state.courses = j.map(c => ({
+      name: c.name,
+      holes: expandHoles(c.holes),
+    }));
+    state.active = 0;
+    cursor = { hole: C().holes.length, point: currentFirstPoint() };
+    fullRender(); fitToMarkers(); save();
+    status(`인식 완료: ${j.map(c => `${c.name} ${c.holes.length}홀`).join(' · ')} — 마커를 드래그해 보정하세요.`);
+  } catch (e) {
+    alert('그린인식 실패: ' + e.message);
+  } finally {
+    document.getElementById('detectBtn').disabled = false;
+  }
+}
+
+function expandHoles(holes) {
+  // number 기준 희소 배열 → index+1=번호 배열로
+  const maxN = Math.max(...holes.map(h => h.number));
+  const arr = Array.from({ length: maxN }, () => ({ par: 4, center: null, front: null, back: null, tee: null }));
+  for (const h of holes) {
+    arr[h.number - 1] = {
+      par: h.par || 4,
+      center: h.green.center || null,
+      front: h.green.front || null,
+      back: h.green.back || null,
+      tee: h.tee || null,
+      image: h.image || null,
+    };
+  }
+  return arr;
+}
+
+function status(msg) {
+  const el = document.getElementById('status');
+  el.textContent = msg; el.style.display = msg ? 'block' : 'none';
+}
+
+// ---------- 코스 관리 ----------
+function switchCourse(i) {
+  if (i === state.active) return;
+  state.active = i;
+  cursor = { hole: C().holes.length, point: currentFirstPoint() };
+  fullRender(); fitToMarkers(); save();
+}
+function addCourse() {
+  state.courses.push({ name: "", holes: [] });
+  state.active = state.courses.length - 1;
+  cursor = { hole: 0, point: currentFirstPoint() };
+  fullRender(); save();
+}
+function removeCourse() {
+  if (state.courses.length <= 1) { resetCourse(); return; }
+  if (!confirm(`코스 "${C().name || '(이름없음)'}" 을 삭제할까요? (되돌리기 가능)`)) return;
+  pushUndo();
+  state.courses.splice(state.active, 1);
+  state.active = Math.max(0, state.active - 1);
+  fullRender(); save();
+}
+function resetCourse() {
+  if (!confirm('현재 코스의 좌표를 모두 지울까요? (되돌리기 가능)')) return;
+  pushUndo();
+  C().holes = [];
+  cursor = { hole: 0, point: currentFirstPoint() };
+  fullRender(); save();
+}
+
+// ---------- 좌표 찍기 ----------
+function currentFirstPoint() { return document.getElementById('mode').value === 'fcb' ? 'front' : 'center'; }
+
+function ensureHole(i) {
+  while (C().holes.length <= i) {
+    C().holes.push({ par: parseInt(document.getElementById('defaultPar').value) || 4, center: null, front: null, back: null, tee: null });
+  }
+}
+function setPoint(holeIdx, point, lat, lon) {
+  pushUndo();
+  ensureHole(holeIdx);
+  C().holes[holeIdx][point] = { lat: round6(lat), lon: round6(lon) };
+  drawMarker(holeIdx, point);
+  advanceCursor(); render(); save();
+}
+function advanceCursor() {
+  const mode = document.getElementById('mode').value;
+  // 티는 단발 찍기: 찍고 나면 홀 추가 흐름(마지막 홀 다음)으로 복귀.
+  if (cursor.point === 'tee') { cursor = { hole: C().holes.length, point: currentFirstPoint() }; return; }
+  if (mode === 'center') { cursor = { hole: cursor.hole + 1, point: 'center' }; return; }
+  const order = ['front', 'center', 'back'];
+  const idx = order.indexOf(cursor.point);
+  cursor = idx < 2 ? { hole: cursor.hole, point: order[idx + 1] } : { hole: cursor.hole + 1, point: 'front' };
+}
+function targetCell(i, c) { cursor = { hole: i, point: c }; render(); }
+function editPar(i) {
+  const v = prompt(`${i + 1}번홀 Par`, C().holes[i].par);
+  if (v && !isNaN(parseInt(v))) { pushUndo(); C().holes[i].par = parseInt(v); render(); save(); }
+}
+function addHole() { ensureHole(C().holes.length); render(); save(); }
+function removeLastHole() {
+  const holes = C().holes;
+  if (!holes.length) return;
+  pushUndo();
+  const i = holes.length - 1;
+  ['front', 'center', 'back', 'tee'].forEach(pt => removeMarker(i, pt));
+  holes.pop();
+  if (cursor.hole >= holes.length) cursor = { hole: holes.length, point: currentFirstPoint() };
+  render(); save();
+}
+function onModeChange() { cursor = { hole: cursor.hole, point: currentFirstPoint() }; render(); }
+
+// ---------- 마커 ----------
+function removeMarker(i, pt) { const k = i + '-' + pt; if (markers[k]) { map.removeLayer(markers[k]); delete markers[k]; } }
+function drawMarker(holeIdx, point) {
+  removeMarker(holeIdx, point);
+  const p = C().holes[holeIdx] && C().holes[holeIdx][point];
+  if (!p) return;
+  const label = (holeIdx + 1) + (point === 'center' ? '' : point === 'front' ? 'F' : point === 'back' ? 'B' : 'T');
+  const cls = point === 'center' ? '' : point === 'tee' ? 'tee' : 'fb';
+  const icon = L.divIcon({ className: '', html: `<div class="marker-label ${cls}">${label}</div>`, iconSize: [null, null] });
+  const m = L.marker([p.lat, p.lon], { icon, draggable: true }).addTo(map);
+  m.on('dragend', ev => {
+    pushUndo();
+    const ll = ev.target.getLatLng();
+    C().holes[holeIdx][point] = { lat: round6(ll.lat), lon: round6(ll.lng) };
+    render(); save();
+  });
+  markers[holeIdx + '-' + point] = m;
+}
+function redrawAllMarkers() {
+  Object.values(markers).forEach(m => map.removeLayer(m));
+  for (const k in markers) delete markers[k];
+  C().holes.forEach((h, i) => ['front', 'center', 'back', 'tee'].forEach(pt => { if (h[pt]) drawMarker(i, pt); }));
+}
+function fitToMarkers() {
+  const pts = [];
+  C().holes.forEach(h => ['front', 'center', 'back', 'tee'].forEach(pt => { if (h[pt]) pts.push([h[pt].lat, h[pt].lon]); }));
+  if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 17 });
+}
+
+// ---------- 렌더 ----------
+function fullRender() { renderCourseSel(); redrawAllMarkers(); render(); }
+function renderCourseSel() {
+  const sel = document.getElementById('courseSel');
+  sel.innerHTML = state.courses.map((c, i) =>
+    `<option ${i === state.active ? 'selected' : ''}>${c.name || `(코스 ${i + 1})`}</option>`).join('');
+  document.getElementById('courseName').value = C().name;
+}
+function render() {
+  document.getElementById('cursorBanner').textContent =
+    `지도를 클릭해 ${cursor.hole + 1}번홀 ${POINTS[cursor.point]}을(를) 찍으세요`;
+  const mode = document.getElementById('mode').value;
+  const cols = (mode === 'fcb' ? ['front', 'center', 'back'] : ['center']).concat(['tee']);
+  let html = '<tr><th>홀</th><th>Par</th>' + cols.map(c => `<th>${POINTS[c]}</th>`).join('') + '</tr>';
+  C().holes.forEach((h, i) => {
+    html += `<tr><td>${i + 1}</td><td class="par" onclick="editPar(${i})">${h.par}</td>` + cols.map(c => {
+      const set = h[c] ? 'set' : '';
+      const active = (cursor.hole === i && cursor.point === c) ? 'active' : '';
+      const txt = h[c] ? `${h[c].lat.toFixed(5)}, ${h[c].lon.toFixed(5)}` : '—';
+      return `<td class="pt ${set} ${active}" onclick="targetCell(${i},'${c}')">${txt}</td>`;
+    }).join('') + '</tr>';
+  });
+  document.getElementById('holeTable').innerHTML = html;
+}
+
+// ---------- 입출력 ----------
+function courseToObject(c) {
+  const holes = [];
+  c.holes.forEach((h, i) => {
+    if (!h.center) return;
+    const g = { center: h.center };
+    if (h.front) g.front = h.front;
+    if (h.back) g.back = h.back;
+    const hole = { number: i + 1, par: h.par, green: g };
+    if (h.tee) hole.tee = h.tee;
+    if (h.image && h.image.green && h.image.tee) hole.image = h.image;
+    holes.push(hole);
+  });
+  return { name: c.name || "이름없는 코스", holes };
+}
+function download(name, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+}
+function exportActive() {
+  syncName();
+  const obj = courseToObject(C());
+  document.getElementById('jsonOut').value = JSON.stringify([obj], null, 2);
+  download(`${(obj.name || 'course').replace(/\s+/g, '_')}.json`, [obj]);
+}
+function exportAll() {
+  syncName();
+  state.courses.forEach((c, i) => {
+    const obj = courseToObject(c);
+    if (obj.holes.length) setTimeout(() => download(`${(obj.name || 'course' + (i + 1)).replace(/\s+/g, '_')}.json`, [obj]), i * 400);
+  });
+}
+function copyJSON() {
+  syncName();
+  const text = JSON.stringify([courseToObject(C())], null, 2);
+  document.getElementById('jsonOut').value = text;
+  navigator.clipboard.writeText(text).then(() => alert('복사했습니다.'));
+}
+function loadCoursesArray(arr) {
+  pushUndo();
+  state.courses = arr.map(c => ({
+    name: c.name || "",
+    holes: expandHoles((c.holes || []).map(h => ({ number: h.number, par: h.par, green: h.green || {}, tee: h.tee, image: h.image }))),
+  }));
+  state.active = 0;
+  if (state.courses.some(c => c.holes.some(h => h.front || h.back))) document.getElementById('mode').value = 'fcb';
+  cursor = { hole: C().holes.length, point: currentFirstPoint() };
+  fullRender(); fitToMarkers(); save();
+}
+function importJSON() {
+  try {
+    const v = JSON.parse(document.getElementById('jsonOut').value);
+    loadCoursesArray(Array.isArray(v) ? v : [v]);
+  } catch (e) { alert('JSON 파싱 실패: ' + e.message); }
+}
+async function loadAppCourses() {
+  // 앱에 등록된 courses.json 을 로드: 로컬 서버(/api/courses) 우선,
+  // 웹 배포본에서는 편집기와 함께 배포된 courses.json 폴백.
+  try {
+    let r = await fetch('/api/courses').catch(() => null);
+    if (!r || !r.ok) r = await fetch('courses.json');
+    if (!r.ok) throw new Error('응답 ' + r.status);
+    const arr = await r.json();
+    loadCoursesArray(arr);
+    status(`앱 코스 ${arr.length}개 로드: ${arr.map(c => c.name).join(' · ')}`);
+  } catch (e) {
+    status('앱 코스 로드 실패: ' + e.message);
+  }
+}
+function openFile(file) {
+  if (!file) return;
+  file.text().then(t => {
+    document.getElementById('jsonOut').value = t;
+    importJSON();
+  });
+}
+function copyBounds() {
+  const b = map.getBounds();
+  const t = `--nw ${b.getNorth().toFixed(6)},${b.getWest().toFixed(6)} --se ${b.getSouth().toFixed(6)},${b.getEast().toFixed(6)}`;
+  navigator.clipboard.writeText(t).then(() => alert('복사: ' + t));
+}
+
+// ---------- 골프장 검색: 내장 DB 자동완성 + Nominatim 폴백 ----------
+const searchEl = document.getElementById('search');
+const acListEl = document.getElementById('acList');
+let acItems = [], acSel = -1;
+
+// 이름 정규화: 소문자·공백 제거, 흔한 접미어(CC/GC/골프클럽 등)는 끝에서 제거
+const normBase = s => s.toLowerCase().replace(/\s+/g, '').replace(/[.·]/g, '');
+const stripSuffix = s => s.replace(/(파크골프장|컨트리클럽|골프클럽|골프장|골프리조트|리조트|클럽|cc|gc)$/,'');
+const GOLF_IDX = GOLF_DB.map(([n, la, lo]) => {
+  const k = normBase(n);
+  return { n, la, lo, k, ks: stripSuffix(k) };
+});
+
+function flyTo(lat, lon, label) {
+  map.setView([lat, lon], 16);
+  if (label) searchEl.value = label;
+  hideAc();
+}
+function matchDB(q) {
+  const k = normBase(q), ks = stripSuffix(k);
+  if (!k) return [];
+  return GOLF_IDX.filter(g => g.k.includes(k) || (ks && g.ks.includes(ks)));
+}
+function renderAc(items) {
+  acItems = items; acSel = -1;
+  if (!items.length) { hideAc(); return; }
+  acListEl.innerHTML = items.map((it, i) =>
+    `<div class="ac-item" data-i="${i}">${it.label}${it.sub ? `<span class="ac-sub">${it.sub}</span>` : ''}</div>`).join('');
+  acListEl.style.display = 'block';
+  acListEl.querySelectorAll('.ac-item').forEach(el =>
+    el.addEventListener('mousedown', e => { e.preventDefault(); acItems[+el.dataset.i].go(); }));
+}
+function hideAc() { acListEl.style.display = 'none'; acItems = []; acSel = -1; }
+
+searchEl.addEventListener('input', () => {
+  const q = searchEl.value.trim();
+  if (q.length < 1) { hideAc(); return; }
+  renderAc(matchDB(q).slice(0, 8).map(g => ({ label: g.n, go: () => flyTo(g.la, g.lo, g.n) })));
+});
+searchEl.addEventListener('keydown', e => {
+  if (e.isComposing || e.keyCode === 229) return;   // 한글 IME 조합 중 Enter 중복 방지
+  if (e.key === 'Escape') { hideAc(); return; }
+  if (acItems.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+    e.preventDefault();
+    acSel = (acSel + (e.key === 'ArrowDown' ? 1 : -1) + acItems.length) % acItems.length;
+    acListEl.querySelectorAll('.ac-item').forEach((el, i) => el.classList.toggle('sel', i === acSel));
+    return;
+  }
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    if (acItems.length) acItems[Math.max(acSel, 0)].go();
+    else doSearch();
+  }
+});
+// 검색영역 밖을 클릭/터치했을 때만 드롭다운을 닫는다 (블러 타이밍 레이스 방지)
+document.addEventListener('pointerdown', e => {
+  if (!document.getElementById('searchWrap').contains(e.target)) hideAc();
+});
+
+// ---------- 홀맵 캘리브레이션 ----------
+// 이미지 파일명 h<번호>_*.png 를 홀 번호에 매핑하고, 홀마다 그린 중앙·티의
+// 이미지 픽셀 좌표를 클릭으로 받아 h.image = {file,w,h,green,tee} 로 저장한다.
+const calibImgs = {};      // holeNumber -> { file, url, w, h }
+let calibN = 0;            // 현재 캘리브레이션 중인 홀 번호(1-base)
+let calibPoint = 'green';  // 다음 클릭이 지정할 점
+
+function calibLoad(files) {
+  let n = 0;
+  for (const f of files) {
+    const m = /^h(\d+)[._-]/i.exec(f.name);
+    if (!m) continue;
+    calibImgs[+m[1]] = { file: f.name, url: URL.createObjectURL(f), w: 0, h: 0 };
+    n++;
+  }
+  const info = document.getElementById('calibInfo');
+  if (!n) { info.textContent = 'h1_…, h2_… 형식의 파일명을 찾지 못했습니다.'; return; }
+  calibN = Math.min(...Object.keys(calibImgs).map(Number));
+  calibPoint = 'green';
+  calibRender();
+}
+
+function calibStepHole(d) {
+  const keys = Object.keys(calibImgs).map(Number).sort((a, b) => a - b);
+  if (!keys.length) return;
+  const i = Math.max(0, keys.indexOf(calibN));
+  calibN = keys[Math.min(keys.length - 1, Math.max(0, i + d))];
+  calibPoint = 'green';
+  calibRender();
+}
+
+function calibClick(e) {
+  const meta = calibImgs[calibN];
+  if (!meta) return;
+  const img = e.target;
+  meta.w = img.naturalWidth; meta.h = img.naturalHeight;
+  const r = img.getBoundingClientRect();
+  const px = Math.round((e.clientX - r.left) / r.width * meta.w * 10) / 10;
+  const py = Math.round((e.clientY - r.top) / r.height * meta.h * 10) / 10;
+  pushUndo();
+  ensureHole(calibN - 1);
+  const h = C().holes[calibN - 1];
+  if (!h.image || h.image.file !== meta.file) {
+    h.image = { file: meta.file, w: meta.w, h: meta.h, green: null, tee: null };
+  }
+  h.image[calibPoint] = [px, py];
+  if (calibPoint === 'green') {
+    calibPoint = 'tee';
+  } else {
+    calibPoint = 'green';
+    const next = Object.keys(calibImgs).map(Number).sort((a, b) => a - b).find(k => k > calibN);
+    if (next) calibN = next;   // 티까지 찍으면 다음 홀로 자동 진행
+  }
+  save();
+  calibRender();
+}
+
+function calibRender() {
+  const wrap = document.getElementById('calibWrap');
+  const info = document.getElementById('calibInfo');
+  const meta = calibImgs[calibN];
+  if (!meta) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  const img = document.getElementById('calibImg');
+  if (img.src !== meta.url) img.src = meta.url;
+  wrap.querySelectorAll('.calib-pt').forEach(el => el.remove());
+  const h = C().holes[calibN - 1];
+  const a = (h && h.image && h.image.file === meta.file) ? h.image : null;
+  const put = (pt, cls, label) => {
+    if (!pt || !a.w) return;
+    const d = document.createElement('div');
+    d.className = `marker-label ${cls} calib-pt`;
+    d.textContent = label;
+    d.style.cssText = `position:absolute;left:${pt[0] / a.w * 100}%;top:${pt[1] / a.h * 100}%;transform:translate(-50%,-50%);pointer-events:none`;
+    wrap.appendChild(d);
+  };
+  if (a) { put(a.green, '', 'G'); put(a.tee, 'tee', 'T'); }
+  const done = a && a.green && a.tee ? ' ✓' : '';
+  const teeWarn = (h && h.tee) ? '' :
+    ' · <span style="color:#d97706">⚠ 이 홀의 티 GPS 가 없습니다 — 지도에서 티 찍기 필요</span>';
+  info.innerHTML = `<b>${calibN}번홀</b>${done} (${meta.file}) — ` +
+    `<b>${calibPoint === 'green' ? '그린 중앙' : '티'}</b>를 이미지에서 클릭${teeWarn}`;
+}
+
+async function doSearch() {
+  const q = searchEl.value.trim();
+  if (!q) return;
+  // 1) 내장 골프장 DB 우선
+  const db = matchDB(q);
+  if (db.length === 1) { status(''); flyTo(db[0].la, db[0].lo, db[0].n); return; }
+  if (db.length > 1) { status(''); renderAc(db.slice(0, 8).map(g => ({ label: g.n, go: () => flyTo(g.la, g.lo, g.n) }))); return; }
+  // 2) 폴백: 로컬 서버 검색 또는 Nominatim (주소·지명, 다중 결과)
+  status('검색 중…');
+  try {
+    const url = naverLayer ? `/api/search?q=${encodeURIComponent(q)}`
+      : `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=kr&accept-language=ko&q=${encodeURIComponent(q)}`;
+    const res = await fetch(url);
+    const j = await res.json();
+    const hits = Array.isArray(j) ? j.filter(h => h.lat && h.lon) : [];
+    if (hits.length === 1) { status(''); flyTo(+hits[0].lat, +hits[0].lon); return; }
+    if (hits.length > 1) {
+      status('아래 목록에서 위치를 선택하세요.');
+      renderAc(hits.map(h => {
+        const parts = (h.display_name || '').split(',');
+        return { label: parts[0] || q, sub: parts.slice(1, 3).join(','), go: () => { status(''); flyTo(+h.lat, +h.lon); } };
+      }));
+      return;
+    }
+    status(`"${q}" 검색 결과가 없습니다 — 골프장 이름 일부(예: 지산)나 지역명(예: 용인시 처인구)으로 시도해 보세요.`);
+  } catch (e) {
+    status('검색 실패: ' + e.message + ' — 네트워크 상태를 확인하고 잠시 후 다시 시도해 보세요.');
+  }
+}
+
+// ---------- 저장/복원 ----------
+function round6(x) { return Math.round(x * 1e6) / 1e6; }
+function syncName() { C().name = document.getElementById('courseName').value.trim(); renderCourseSel(); }
+document.getElementById('courseName').addEventListener('input', () => { C().name = document.getElementById('courseName').value; save(); });
+function save() {
+  localStorage.setItem('golfassist-editor-v2', JSON.stringify(state));
+  const d = document.getElementById('saveDot');
+  d.style.opacity = 1;
+  clearTimeout(save._t);
+  save._t = setTimeout(() => { d.style.opacity = 0; }, 1200);
+}
+
+// ---------- 실행취소 (상태 스냅샷) ----------
+const undoStack = [];
+function pushUndo() {
+  undoStack.push(JSON.stringify(state));
+  if (undoStack.length > 60) undoStack.shift();
+  document.getElementById('undoBtn').disabled = false;
+}
+function undoEdit() {
+  if (!undoStack.length) return;
+  state = JSON.parse(undoStack.pop());
+  if (state.active >= state.courses.length) state.active = 0;
+  cursor = { hole: C().holes.length, point: currentFirstPoint() };
+  fullRender(); save();
+  if (typeof calibRender === 'function' && calibN) calibRender();
+  document.getElementById('undoBtn').disabled = !undoStack.length;
+}
+document.addEventListener('keydown', e => {
+  const tag = (document.activeElement || {}).tagName;
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z'
+      && tag !== 'INPUT' && tag !== 'TEXTAREA') { e.preventDefault(); undoEdit(); }
+});
+function load() {
+  try {
+    const raw = localStorage.getItem('golfassist-editor-v2');
+    if (raw) { state = JSON.parse(raw); if (!state.courses || !state.courses.length) throw 0; }
+  } catch (e) { state = { courses: [{ name: "", holes: [] }], active: 0 }; }
+  cursor = { hole: C().holes.length, point: currentFirstPoint() };
+  fullRender(); fitToMarkers();
+}
+load();
+</script>
+</body>
+</html>

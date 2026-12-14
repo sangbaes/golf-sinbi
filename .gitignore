@@ -1,0 +1,23 @@
+# 개인 빌드 설정(팀 ID·지도 키) — Config/Local.example.xcconfig 를 복사해서 사용
+Config/Local.xcconfig
+.env
+
+# Xcode
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+
+# 개인 라운드 기록(GPS) — 커밋 금지
+watch-data/
+rounds/
+
+# 골프장 공식 홀 안내도 등 저작권 이미지는 커밋하지 않습니다
+holemaps/
+
+.DS_Store
+__pycache__/
+*.pyc
+
+# 편집기 사이트 운영자 지도 키 — editor/map-config.example.js 참고
+editor/map-config.js
