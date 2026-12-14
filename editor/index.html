@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GolfAssist 코스 좌표 편집기</title>
+<title>골프 코스 편집기 — 위성지도에서 그린 찍기 | GolfSinbi</title>
+<meta name="description" content="위성지도에서 그린을 클릭해 애플워치 골프 거리 앱(GolfSinbi)용 코스 파일을 만드는 무료 편집기. 설치 없이 브라우저에서.">
+<meta property="og:title" content="골프 코스 편집기 — 위성지도에서 그린 찍기">
+<meta property="og:description" content="그린을 클릭해 애플워치 골프 거리 앱용 코스 파일을 만드세요. 설치 없이 무료, 오픈소스.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sinbiroum.com/golf-editor/">
+<meta property="og:site_name" content="신비로움">
 <script>
 // 웹 배포(cleanUrls)에서 /golf-editor (끝 슬래시 없음)로 접근하면 상대경로(vendor/…)가
 // 사이트 루트 기준으로 풀려 지도 라이브러리가 404 난다 → 슬래시 붙은 주소로 정규화.
@@ -56,6 +62,15 @@ if (location.protocol.startsWith('http') && /\/golf-editor$/.test(location.pathn
   .ac-item { padding: 6px 8px; cursor: pointer; font-size: 13px; text-align: left; }
   .ac-item:hover, .ac-item.sel { background: #2e8b5722; }
   .ac-sub { color: #888; font-size: 11px; margin-left: 6px; }
+  .byline { margin: -4px 0 6px; font-size: 12px; color: #888; }
+  .byline a { color: #2e8b57; text-decoration: none; }
+  .byline a:hover { text-decoration: underline; }
+  @media (max-width: 768px) {
+    body { flex-direction: column; height: auto; min-height: 100vh; }
+    #map { flex: none; height: 58vh; position: sticky; top: 0; z-index: 1; }
+    #panel { width: 100%; border-left: none; border-top: 1px solid #8884; overflow: visible; }
+    input[type=text], select, textarea, button { font-size: 16px; }   /* iOS 확대 방지 */
+  }
   #saveDot { font-size: 11px; font-weight: 400; color: #2e8b57; margin-left: 6px; opacity: 0; transition: opacity .4s; }
   details > summary { font-weight: 600; margin: 10px 0 3px; cursor: pointer; }
 </style>
@@ -63,7 +78,11 @@ if (location.protocol.startsWith('http') && /\/golf-editor$/.test(location.pathn
 <body>
 <div id="map"></div>
 <div id="panel">
-  <h1>⛳️ GolfAssist 코스 편집기<span id="saveDot">✓ 자동 저장됨</span></h1>
+  <h1>⛳️ GolfSinbi 코스 편집기<span id="saveDot">✓ 자동 저장됨</span></h1>
+  <p class="byline">애플워치 골프 거리 앱용 코스 파일 만들기 ·
+    <a href="https://sinbiroum.com/blog/golf-sinbi/course-editor/" target="_blank" rel="noopener">사용법</a> ·
+    <a href="https://github.com/sangbaes/golf-sinbi" target="_blank" rel="noopener">GitHub</a> ·
+    <a href="https://sinbiroum.com/" target="_blank" rel="noopener">신비로움</a></p>
 
   <label>골프장 찾기</label>
   <div class="row" id="searchWrap">
@@ -155,7 +174,7 @@ if (location.protocol.startsWith('http') && /\/golf-editor$/.test(location.pathn
     </div>
   </details>
 
-  <details id="advSec">
+  <details id="advSec" style="display:none">
     <summary>고급 — 네이버 홀라벨·AI 그린인식 (로컬 전용)</summary>
     <div class="row">
       <button id="detectBtn" class="detect" disabled onclick="detectGreens()">그린인식 (현재 화면)</button>
@@ -281,7 +300,9 @@ fetch('/api/ping').then(r => r.ok ? r.json() : Promise.reject()).then(j => {
   naverLayer.addTo(map); // 기본을 네이버로
   document.getElementById('detectBtn').disabled = false;
   document.getElementById('serverHint').textContent = '네이버 위성 레이어 활성 — 골프장을 화면에 꽉 차게 맞춘 뒤 [그린인식] 을 누르세요.';
-  document.getElementById('advSec').open = true;   // 로컬 서버 감지 시 고급 섹션 자동 펼침
+  const adv = document.getElementById('advSec');
+  adv.style.display = '';   // 로컬 서버가 있을 때만 고급 섹션을 보인다(웹 배포본에서는 숨김)
+  adv.open = true;
 }).catch(() => {});
 
 // ---------- 그린 인식 ----------
